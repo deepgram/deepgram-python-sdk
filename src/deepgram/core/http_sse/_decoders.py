@@ -29,11 +29,12 @@ class SSEDecoder:
         # See: https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation  # noqa: E501
 
         if not line:
-            if not self._event and not self._data and not self._last_event_id and self._retry is None:
+            if not self._data:
+                self._event = ""
                 return None
 
             sse = ServerSentEvent(
-                event=self._event,
+                event=self._event or "message",
                 data="\n".join(self._data),
                 id=self._last_event_id,
                 retry=self._retry,
