@@ -349,6 +349,69 @@ class TestSsmlToDeepgram:
 
         assert result == "&lt;b&gt;"
 
+    @pytest.mark.parametrize(
+        "reference",
+        [
+            "&#xD800;",              # lone surrogate, unencodable as UTF-8
+            "&#xDFFF;",              # the other end of the surrogate block
+            "&#0;",                  # NUL
+            "&#x1;",                 # C0 control
+            "&#xFFFE;",              # BMP non-character
+            "&#x110000;",            # past the last code point
+            "&#999999999999999999;", # larger than chr() accepts
+        ],
+    )
+    def test_leaves_xml_invalid_numeric_references_literal(self, reference):
+        """A reference outside the XML `Char` production must not be decoded.
+
+        Decoding a surrogate builds a `str` that raises `UnicodeEncodeError` as
+        soon as anything encodes it, which would turn malformed markup into a
+        crash inside the HTTP client rather than text the API can reject.
+        """
+        result = ssml_to_deepgram(f"<speak>a{reference}b</speak>")
+
+        assert result == f"a{reference}b"
+        result.encode("utf-8")
+
+    @pytest.mark.parametrize(
+        "reference, character",
+        [
+            ("&#x9;", "\t"),
+            ("&#xA;", "\n"),
+            ("&#xD;", "\r"),
+            ("&#x20;", " "),
+            ("&#xD7FF;", "\ud7ff"),
+            ("&#xE000;", "\ue000"),
+            ("&#xFFFD;", "\ufffd"),
+            ("&#x10000;", "\U00010000"),
+            ("&#x10FFFF;", "\U0010ffff"),
+        ],
+    )
+    def test_decodes_the_xml_char_range_boundaries(self, reference, character):
+        """Every code point the XML `Char` production allows still decodes."""
+        result = ssml_to_deepgram(f"<speak>a{reference}b</speak>")
+
+        assert result == f"a{character}b"
+        result.encode("utf-8")
+
+    def test_entity_injected_pause_is_not_range_checked(self):
+        """Known limitation, pre-existing: a control written as text skips validation.
+
+        `replace_break` validates a `<break>` tag, so `<break time="9999ms"/>`
+        raises. A pause marker that arrives as literal text never passes through
+        it, and entity decoding is one more way to write such text. The count
+        limits still apply, because `_control_counts` runs afterwards. The same
+        gap exists on a marker typed directly, so this records behavior rather
+        than a regression this change introduces.
+        """
+        with pytest.raises(ValueError, match="must not exceed 3000ms"):
+            ssml_to_deepgram('<speak>a<break time="9999ms"/>b</speak>')
+
+        assert ssml_to_deepgram("<speak>a&#92;{pause:9999ms&#92;}b</speak>") == r"a\{pause:9999ms\}b"
+
+        with pytest.raises(ValueError, match="Maximum 8 pauses"):
+            ssml_to_deepgram("<speak>" + "&#92;{pause:500ms&#92;}" * 9 + "</speak>")
+
     def test_complex_ssml_rejects_mixed_controls(self):
         """Flux batch cannot combine SSML phoneme and break controls."""
         ssml = '''<speak>

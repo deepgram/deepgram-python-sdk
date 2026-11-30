@@ -366,17 +366,42 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     return ssml_text
 
 
+def _is_xml_char(code_point: int) -> bool:
+    """Whether a code point is allowed by the XML 1.0 `Char` production.
+
+    The excluded ranges are NUL and the C0 controls, the UTF-16 surrogates, and
+    the two non-characters at the end of the BMP. Surrogates matter most here:
+    `chr(0xD800)` builds a `str` that raises `UnicodeEncodeError` the moment
+    anything encodes it as UTF-8, so decoding one would move a harmless piece of
+    malformed markup into a crash inside the HTTP client, far from its cause.
+    """
+    return (
+        code_point in (0x9, 0xA, 0xD)
+        or 0x20 <= code_point <= 0xD7FF
+        or 0xE000 <= code_point <= 0xFFFD
+        or 0x10000 <= code_point <= 0x10FFFF
+    )
+
+
 def _unescape_xml(text: str) -> str:
-    """Decode the predefined XML entities and numeric character references."""
+    """Decode the predefined XML entities and numeric character references.
+
+    A reference outside the XML `Char` production is left as written, which is
+    what a conforming parser does with it and what this converter did before
+    entity decoding existed.
+    """
 
     def replace_entity(match):
         hex_code, decimal_code, name = match.groups()
         if name:
             return _XML_ENTITIES[name]
         try:
-            return chr(int(hex_code, 16) if hex_code else int(decimal_code))
+            code_point = int(hex_code, 16) if hex_code else int(decimal_code)
         except (ValueError, OverflowError):
             return match.group(0)
+        if not _is_xml_char(code_point):
+            return match.group(0)
+        return chr(code_point)
 
     return re.sub(_XML_ENTITY_PATTERN, replace_entity, text)
 
