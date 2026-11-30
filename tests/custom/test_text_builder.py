@@ -312,6 +312,10 @@ class TestSsmlToDeepgram:
         
         assert result == r"\{pause:500ms\}"
     
+    def test_break_accepts_whitespace_around_attribute_equals(self):
+        ssml = '<break time = "500ms" />'
+        assert ssml_to_deepgram(ssml) == r"\{pause:500ms\}"
+    
     def test_speak_wrapper(self):
         """Test handling <speak> wrapper tag"""
         ssml = '<speak>Hello world</speak>'

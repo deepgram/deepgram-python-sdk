@@ -297,7 +297,7 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     ssml_text = re.sub(phoneme_pattern, replace_phoneme, ssml_text)
 
     # Handle <break> tags
-    break_pattern = r'<break\s+time=["\'](\d+(?:\.\d+)?)(ms|s)["\']\s*/>'
+    break_pattern = r'<break\s+time\s*=\s*["\'](\d+(?:\.\d+)?)(ms|s)["\']\s*/>'
 
     def replace_break(match):
         value = float(match.group(1))
