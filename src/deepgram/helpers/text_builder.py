@@ -7,7 +7,7 @@ and speed controls for Deepgram's Text-to-Speech API.
 
 import json
 import re
-from typing import Tuple
+from typing import List, Tuple
 
 PAUSE_PATTERN = re.escape(r"\{pause:") + r"(\d+)ms" + re.escape(r"\}")
 PRONUNCIATION_PATTERN = (
@@ -15,7 +15,6 @@ PRONUNCIATION_PATTERN = (
     + r'"word":\s*"(?:[^"\\]|\\.)*",\s*"pronounce":\s*"(?:[^"\\]|\\.)*"'
     + re.escape(r"\}")
 )
-_CONTROL_PATTERN = PRONUNCIATION_PATTERN + "|" + PAUSE_PATTERN
 _XML_ENTITY_PATTERN = r"&(?:#x([0-9a-fA-F]+)|#([0-9]+)|(amp|lt|gt|quot|apos));"
 _XML_ENTITIES = {"amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'"}
 
@@ -279,8 +278,10 @@ def ssml_to_deepgram(ssml_text: str) -> str:
         </speak>'''
         text = ssml_to_deepgram(ssml)
     """
-    # Strip leading/trailing whitespace
-    ssml_text = ssml_text.strip()
+    # Strip leading/trailing whitespace. NUL is not a legal XML character and
+    # cannot come from entity decoding (`_is_xml_char` rejects `&#0;`), so removing
+    # it here makes the control placeholders below unforgeable by caller text.
+    ssml_text = ssml_text.replace("\x00", "").strip()
 
     # If wrapped in <speak> tags, extract content
     speak_pattern = r"<speak[^>]*>(.*?)</speak>"
@@ -303,6 +304,8 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     # its surrounding whitespace.
     phoneme_pattern = r"<phoneme\s([^<>]*?)>([^<]*)</phoneme>"
 
+    controls: List[str] = []
+
     def replace_phoneme(match):
         attributes = match.group(1)
         word = match.group(2)
@@ -312,7 +315,12 @@ def ssml_to_deepgram(ssml_text: str) -> str:
             # Left as text; entities are decoded with the rest of the text below.
             return word
         ipa = _unescape_xml(ph_match.group(2))
-        return _pronunciation_control(_unescape_xml(word), ipa)
+        # Hold the built control aside behind a placeholder. Decoding can put a
+        # `<` or `>` into the word or the IPA, and the tag strip below would then
+        # eat from that `<` to the next `>` anywhere later in the document,
+        # destroying the control and the text around it.
+        controls.append(_pronunciation_control(_unescape_xml(word), ipa))
+        return f"\x00{len(controls) - 1}\x00"
 
     ssml_text = re.sub(phoneme_pattern, replace_phoneme, ssml_text)
 
@@ -351,9 +359,11 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     # Remove any remaining XML tags
     ssml_text = re.sub(r"<[^>]+>", "", ssml_text)
 
-    # Decode XML entities (&amp;, &apos;, &#39;, ...) in the remaining text. Inline
-    # controls are skipped because their word and IPA were decoded above.
-    ssml_text = _unescape_xml_outside_controls(ssml_text)
+    # Decode XML entities (&amp;, &apos;, &#39;, ...) in the remaining text, then
+    # restore the pronunciation controls. Their word and IPA were decoded above,
+    # so holding them aside is also what keeps them from being decoded twice.
+    ssml_text = _unescape_xml(ssml_text)
+    ssml_text = re.sub(r"\x00(\d+)\x00", lambda m: controls[int(m.group(1))], ssml_text)
 
     ssml_text = ssml_text.strip()
     pronunciation_count, pause_count = _control_counts(ssml_text)
@@ -386,9 +396,11 @@ def _is_xml_char(code_point: int) -> bool:
 def _unescape_xml(text: str) -> str:
     """Decode the predefined XML entities and numeric character references.
 
-    A reference outside the XML `Char` production is left as written, which is
-    what a conforming parser does with it and what this converter did before
-    entity decoding existed.
+    A reference outside the XML `Char` production is left as written. A
+    conforming parser treats such a reference as a fatal error and rejects the
+    whole document (XML 1.0 section 4.1, WFC: Legal Character); this converter is
+    deliberately more lenient and passes it through as text, which is what it did
+    before entity decoding existed.
     """
 
     def replace_entity(match):
@@ -404,18 +416,6 @@ def _unescape_xml(text: str) -> str:
         return chr(code_point)
 
     return re.sub(_XML_ENTITY_PATTERN, replace_entity, text)
-
-
-def _unescape_xml_outside_controls(text: str) -> str:
-    """Decode XML entities in plain text while leaving inline controls unchanged."""
-    parts = []
-    position = 0
-    for match in re.finditer(_CONTROL_PATTERN, text):
-        parts.append(_unescape_xml(text[position : match.start()]))
-        parts.append(match.group(0))
-        position = match.end()
-    parts.append(_unescape_xml(text[position:]))
-    return "".join(parts)
 
 
 def validate_ipa(ipa: str) -> Tuple[bool, str]:

@@ -402,7 +402,9 @@ class TestSsmlToDeepgram:
         it, and entity decoding is one more way to write such text. The count
         limits still apply, because `_control_counts` runs afterwards. The same
         gap exists on a marker typed directly, so this records behavior rather
-        than a regression this change introduces.
+        than a regression this change introduces. If that gap is ever closed,
+        the second assertion below becomes a `pytest.raises` rather than being
+        deleted.
         """
         with pytest.raises(ValueError, match="must not exceed 3000ms"):
             ssml_to_deepgram('<speak>a<break time="9999ms"/>b</speak>')
@@ -411,6 +413,40 @@ class TestSsmlToDeepgram:
 
         with pytest.raises(ValueError, match="Maximum 8 pauses"):
             ssml_to_deepgram("<speak>" + "&#92;{pause:500ms&#92;}" * 9 + "</speak>")
+
+    def test_decoded_angle_bracket_in_phoneme_survives_tag_stripping(self):
+        """A `<` decoded into a phoneme must not be eaten by the tag stripper.
+
+        The word and the IPA are decoded while building the control, so `&lt;`
+        can put a literal `<` into text that the "remove any remaining XML tags"
+        pass still has to run over. Without holding the control aside, that pass
+        deletes from the `<` to the next `>` anywhere later in the document,
+        which either truncates the control into malformed output the API rejects
+        with MALFORMED_CONTROL_CLOSURE, or silently drops characters and returns
+        audio that speaks the wrong word.
+        """
+        truncating = (
+            '<speak><phoneme alphabet="ipa" ph="l\u025bs">&lt;</phoneme>'
+            " is <emphasis>less</emphasis></speak>"
+        )
+        expected = '\\{"word": "<", "pronounce": "l\u025bs"\\} is less'
+        assert ssml_to_deepgram(truncating) == expected
+
+        silent = '<phoneme alphabet="ipa" ph="x">a&lt;b&gt;c</phoneme>'
+        assert ssml_to_deepgram(silent) == r'\{"word": "a<b>c", "pronounce": "x"\}'
+
+    def test_caller_text_cannot_forge_a_control_placeholder(self):
+        """Controls are held aside behind NUL placeholders while tags are stripped.
+
+        NUL is not a legal XML character, so it is removed on entry and
+        `_is_xml_char` refuses to decode `&#0;` into one. Neither route lets
+        caller text name a control slot.
+        """
+        assert ssml_to_deepgram("<speak>a\x000\x00b</speak>") == "a0b"
+        assert ssml_to_deepgram("<speak>a&#0;0&#0;b</speak>") == "a&#0;0&#0;b"
+
+        adjacent = '<speak><phoneme alphabet="ipa" ph="x">w</phoneme>123</speak>'
+        assert ssml_to_deepgram(adjacent) == r'\{"word": "w", "pronounce": "x"\}123'
 
     def test_complex_ssml_rejects_mixed_controls(self):
         """Flux batch cannot combine SSML phoneme and break controls."""
