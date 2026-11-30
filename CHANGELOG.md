@@ -1,5 +1,17 @@
 # Changelog
 
+## [7.21.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.20.0...v7.21.0) (2026-11-30)
+
+
+### Features
+
+* **helpers:** preserve SSML breaks with additional attributes, fix matcher backtracking ([#809](https://github.com/deepgram/deepgram-python-sdk/issues/809)) ([dc7e585](https://github.com/deepgram/deepgram-python-sdk/commit/dc7e5850b66e0b7741e60cc85c215516f69401bd))
+
+
+### Bug Fixes
+
+* **helpers:** count spoken words in inline pronunciations ([#807](https://github.com/deepgram/deepgram-python-sdk/issues/807)) ([373d43c](https://github.com/deepgram/deepgram-python-sdk/commit/373d43c943b277fa2904eff1a74fb82d41f3ae5e))
+
 ## [7.20.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.19.0...v7.20.0) (2026-11-30)
 
 
