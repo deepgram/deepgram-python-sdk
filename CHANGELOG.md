@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.20.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.19.0...v7.20.0) (2026-11-30)
+
+
+### Features
+
+* **Authentication:** Connect to self-hosted or local Deepgram servers that run without request authentication by passing `auth=False` to `DeepgramClient` or `AsyncDeepgramClient`, matching the JavaScript SDK's `auth: false`. No key is required, `DEEPGRAM_API_KEY` is ignored, and no `Authorization` header is sent on the client's HTTP requests or WebSocket handshakes; a caller-supplied HTTPX client keeps its own authentication for every request the SDK did not originate. `auth=False` cannot be combined with `api_key` or `access_token`, and `auth` accepts no value other than `False`. When no key is available and the environment's `base` is not a `deepgram.com` host, the missing-key error now ends with a hint to pass `auth=False`; the message for Deepgram's hosted API is unchanged. ([#833](https://github.com/deepgram/deepgram-python-sdk/issues/833)) ([a812aff](https://github.com/deepgram/deepgram-python-sdk/commit/a812afff8fda089d1dbadd8b7d4662259f6a98e3))
+
 ## [7.19.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.18.0...v7.19.0) (2026-11-12)
 
 
