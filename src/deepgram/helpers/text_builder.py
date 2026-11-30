@@ -129,7 +129,7 @@ class TextBuilder:
         Parse SSML and convert to Deepgram's inline format.
         Supports:
         - <phoneme alphabet="ipa" ph="...">word</phoneme> → pronunciation()
-        - <break time="500ms"/> → pause()
+        - <break time="500ms"/> → pause() (any attribute order or spacing)
         - Plain text → text()
         Returns self for chaining.
 
@@ -255,7 +255,8 @@ def ssml_to_deepgram(ssml_text: str) -> str:
 
     Supports:
     - <phoneme alphabet="ipa" ph="...">word</phoneme>
-    - <break time="500ms"/> or <break time="0.5s"/>
+    - <break time="500ms"/> or <break time="0.5s"/>, in any attribute order and
+      alongside other attributes such as `strength`, which are ignored
     - Strips <speak> wrapper tags
 
     Args:
@@ -290,7 +291,13 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     # Handle <phoneme> tags. Attribute order is not significant in SSML, so match
     # the attributes as a group and pull `ph` out of it rather than requiring
     # `alphabet` before `ph` (which silently dropped the pronunciation otherwise).
-    phoneme_pattern = r"<phoneme\s+([^<>]*?)\s*>([^<]*)</phoneme>"
+    # A single `\s` separator with no trailing `\s*`: three whitespace-capable
+    # quantifiers in a row (`\s+`, `[^<>]*?`, `\s*`) backtrack cubically on an
+    # unterminated tag (measured at about 8x per doubling of the whitespace run),
+    # so `<phoneme ` followed by a few kilobytes of spaces hangs the call. The
+    # attribute lookups below are anchored on `(?:^|\s)`, so the group may keep
+    # its surrounding whitespace.
+    phoneme_pattern = r"<phoneme\s([^<>]*?)>([^<]*)</phoneme>"
 
     def replace_phoneme(match):
         attributes = match.group(1)
@@ -304,8 +311,15 @@ def ssml_to_deepgram(ssml_text: str) -> str:
 
     ssml_text = re.sub(phoneme_pattern, replace_phoneme, ssml_text)
 
-    # Handle <break> tags
-    break_pattern = r"<break\s+([^<>]*?)\s*/>"
+    # Handle <break> tags. Attribute order and spacing are not significant in SSML,
+    # so match the attributes as a group and pull `time` out of it rather than
+    # requiring `time` to be the only attribute written without spaces around the
+    # `=` (which silently dropped the pause otherwise). Quantifiers kept
+    # non-overlapping for the same cubic-backtracking reason as `phoneme_pattern`
+    # above. Note the lookup below is not quote-aware: a `time=` written inside
+    # another attribute's quoted value is read as the real one. See
+    # `test_break_reads_a_decoy_time_inside_another_attribute_value`.
+    break_pattern = r"<break\s([^<>]*?)/>"
 
     def replace_break(match):
         time_match = re.search(
