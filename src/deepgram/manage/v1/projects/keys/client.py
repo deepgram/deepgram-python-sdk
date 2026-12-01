@@ -77,12 +77,12 @@ class KeysClient:
         self,
         project_id: str,
         *,
-        comment: typing.Optional[str] = None,
-        scopes: typing.Optional[typing.Sequence[str]] = None,
+        comment: typing.Optional[str] = OMIT,
+        scopes: typing.Optional[typing.Sequence[str]] = OMIT,
         tags: typing.Optional[typing.Sequence[str]] = OMIT,
         expiration_date: typing.Optional[dt.datetime] = OMIT,
         time_to_live_in_seconds: typing.Optional[float] = OMIT,
-        request: typing.Optional[CreateKeyV1RequestParams] = None,
+        request: typing.Optional[CreateKeyV1RequestParams] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateKeyV1Response:
         """
@@ -104,8 +104,8 @@ class KeysClient:
         time_to_live_in_seconds : typing.Optional[float]
 
         request : typing.Optional[CreateKeyV1RequestParams]
-            Deprecated. The pre-2026-12 single-mapping form of this call. Its keys are unpacked
-            into the arguments above, which take precedence when both are supplied.
+            Deprecated. The pre-2026-12 single-mapping form of this call. It is forwarded as the
+            request body; the arguments above override the matching keys.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -283,12 +283,12 @@ class AsyncKeysClient:
         self,
         project_id: str,
         *,
-        comment: typing.Optional[str] = None,
-        scopes: typing.Optional[typing.Sequence[str]] = None,
+        comment: typing.Optional[str] = OMIT,
+        scopes: typing.Optional[typing.Sequence[str]] = OMIT,
         tags: typing.Optional[typing.Sequence[str]] = OMIT,
         expiration_date: typing.Optional[dt.datetime] = OMIT,
         time_to_live_in_seconds: typing.Optional[float] = OMIT,
-        request: typing.Optional[CreateKeyV1RequestParams] = None,
+        request: typing.Optional[CreateKeyV1RequestParams] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateKeyV1Response:
         """
@@ -310,8 +310,8 @@ class AsyncKeysClient:
         time_to_live_in_seconds : typing.Optional[float]
 
         request : typing.Optional[CreateKeyV1RequestParams]
-            Deprecated. The pre-2026-12 single-mapping form of this call. Its keys are unpacked
-            into the arguments above, which take precedence when both are supplied.
+            Deprecated. The pre-2026-12 single-mapping form of this call. It is forwarded as the
+            request body; the arguments above override the matching keys.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.

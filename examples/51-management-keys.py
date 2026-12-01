@@ -34,12 +34,12 @@ try:
 
     # Create a new API key
     print("\nCreating new API key...")
+    # Each field is its own argument. The older single-mapping form,
+    # `request={"comment": ..., "scopes": ...}`, still works and is deprecated.
     new_key = client.manage.v1.projects.keys.create(
         project_id=project_id,
-        request={
-            "comment": "Example API key",
-            "scopes": ["usage:read"],
-        },
+        comment="Example API key",
+        scopes=["usage:read"],
     )
     print(f"Created key ID: {new_key.api_key_id}")
     print(f"Key: {new_key.key}")

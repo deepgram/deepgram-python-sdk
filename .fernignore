@@ -125,10 +125,13 @@ src/deepgram/requests/create_key_v1request.py
 # Backward-compat patch for the 2026-12-01 create-key signature change. The generated create()
 # now takes comment/scopes/tags/expiration_date/time_to_live_in_seconds as keyword arguments,
 # which raises TypeError for every caller written against 7.20 and earlier. Both files carry a
-# hand-added optional `request` argument plus _unpack_legacy_create_key_request, which folds the
-# old mapping into the new arguments; explicit keyword arguments win when both are supplied.
-# Wire coverage in tests/wire/test_manage_v1_projects_keys.py. Remove and unfreeze when the
-# legacy call shape is retired in a future major.
+# hand-added optional `request` argument, and raw_client.py carries _build_create_key_body, which
+# forwards the legacy argument as the request body rather than unpacking it, so unknown keys still
+# ship. Any object that reached the JSON encoder on 7.20 still does, Mapping or not; narrowing that
+# check to `dict` is a silent breaking change. Explicit keyword arguments are merged over a mapping
+# and win where both supply a key. Body-level coverage is tests/custom/test_create_key_legacy_request.py;
+# the wire test only counts requests. Remove and unfreeze when the legacy call shape is retired in a
+# future major.
 # [temporarily frozen -- manual patch described above]
 src/deepgram/manage/v1/projects/keys/client.py
 src/deepgram/manage/v1/projects/keys/raw_client.py

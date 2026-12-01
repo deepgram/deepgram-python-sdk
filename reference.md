@@ -1503,7 +1503,8 @@ client = DeepgramClient(
 )
 client.manage.v1.projects.keys.create(
     project_id="project_id",
-    request={"key": "value"},
+    comment="A comment",
+    scopes=["admin"],
 )
 
 ```
