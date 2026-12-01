@@ -13,7 +13,7 @@ class ThinkSettingsV1Params(typing_extensions.TypedDict):
     provider: ThinkSettingsV1ProviderParams
     endpoint: typing_extensions.NotRequired[ThinkSettingsV1EndpointParams]
     """
-    Optional for non-Deepgram LLM providers. When present, must include url field and headers object
+    Omit for deepgram: a deepgram provider with an endpoint is rejected with INVALID_SETTINGS. Optional for open_ai, anthropic, google, groq, and nvidia, where Deepgram provides managed LLMs. Required for aws_bedrock. When present, must include url; headers is optional
     """
 
     functions: typing_extensions.NotRequired[typing.Sequence[ThinkSettingsV1FunctionsItemParams]]

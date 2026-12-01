@@ -16,6 +16,7 @@ from .deepgram_think_provider_reasoning_mode import DeepgramThinkProviderReasoni
 from .google_model import GoogleModel
 from .google_version import GoogleVersion
 from .groq_reasoning_mode import GroqReasoningMode
+from .nvidia_reasoning_mode import NvidiaReasoningMode
 from .open_ai_think_provider_model import OpenAiThinkProviderModel
 from .open_ai_think_provider_reasoning_mode import OpenAiThinkProviderReasoningMode
 
@@ -102,6 +103,23 @@ class ThinkSettingsV1Provider_Groq(UncheckedBaseModel):
             extra = pydantic.Extra.allow
 
 
+class ThinkSettingsV1Provider_Nvidia(UncheckedBaseModel):
+    type: typing.Literal["nvidia"] = "nvidia"
+    version: typing.Optional[typing.Literal["v1"]] = None
+    model: str
+    temperature: typing.Optional[float] = None
+    reasoning_mode: typing.Optional[NvidiaReasoningMode] = None
+
+    if IS_PYDANTIC_V2:
+        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
+    else:
+
+        class Config:
+            frozen = True
+            smart_union = True
+            extra = pydantic.Extra.allow
+
+
 class ThinkSettingsV1Provider_Deepgram(UncheckedBaseModel):
     type: typing.Literal["deepgram"] = "deepgram"
     model: DeepgramThinkProviderModel
@@ -127,6 +145,7 @@ ThinkSettingsV1Provider = typing_extensions.Annotated[
         ThinkSettingsV1Provider_Anthropic,
         ThinkSettingsV1Provider_Google,
         ThinkSettingsV1Provider_Groq,
+        ThinkSettingsV1Provider_Nvidia,
         ThinkSettingsV1Provider_Deepgram,
     ],
     UnionMetadata(discriminant="type"),

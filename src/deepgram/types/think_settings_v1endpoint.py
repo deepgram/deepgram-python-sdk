@@ -9,7 +9,7 @@ from ..core.unchecked_base_model import UncheckedBaseModel
 
 class ThinkSettingsV1Endpoint(UncheckedBaseModel):
     """
-    Optional for non-Deepgram LLM providers. When present, must include url field and headers object
+    Omit for deepgram: a deepgram provider with an endpoint is rejected with INVALID_SETTINGS. Optional for open_ai, anthropic, google, groq, and nvidia, where Deepgram provides managed LLMs. Required for aws_bedrock. When present, must include url; headers is optional
     """
 
     url: typing.Optional[str] = pydantic.Field(default=None)

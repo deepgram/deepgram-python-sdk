@@ -1,5 +1,5 @@
 {
-  "cliVersion": "5.95.1",
+  "cliVersion": "5.216.0",
   "generatorName": "fernapi/fern-python-sdk",
   "generatorVersion": "5.39.3",
   "generatorConfig": {
@@ -21,8 +21,8 @@
       "skip_validation": true
     }
   },
-  "originGitCommit": "229defd4c32f220af07902c24efca5e94b4c47a4",
+  "originGitCommit": "a70c45e45ad40df616f6103f8bd5e54fee0bff2a",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
-  "sdkVersion": "7.20.0"
+  "sdkVersion": "7.20.1"
 }

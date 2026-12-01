@@ -15,7 +15,7 @@ class AgentV1UpdatePrompt(UncheckedBaseModel):
 
     prompt: str = pydantic.Field()
     """
-    The new system prompt to be used by the agent
+    Text appended to the current system prompt
     """
 
     if IS_PYDANTIC_V2:

@@ -27,7 +27,6 @@ if typing.TYPE_CHECKING:
     from .cartesia import CartesiaParams
     from .cartesia_voice import CartesiaVoiceParams
     from .create_agent_configuration_v1response import CreateAgentConfigurationV1ResponseParams
-    from .create_key_v1request import CreateKeyV1RequestParams
     from .create_key_v1response import CreateKeyV1ResponseParams
     from .create_project_distribution_credentials_v1response import CreateProjectDistributionCredentialsV1ResponseParams
     from .create_project_distribution_credentials_v1response_distribution_credentials import (
@@ -153,6 +152,7 @@ if typing.TYPE_CHECKING:
     )
     from .listen_v2keyterm import ListenV2KeytermParams
     from .listen_v2language_hint import ListenV2LanguageHintParams
+    from .nvidia import NvidiaParams
     from .open_ai_speak_provider import OpenAiSpeakProviderParams
     from .open_ai_think_provider import OpenAiThinkProviderParams
     from .project_request_response import ProjectRequestResponseParams
@@ -203,6 +203,7 @@ if typing.TYPE_CHECKING:
         ThinkSettingsV1Provider_DeepgramParams,
         ThinkSettingsV1Provider_GoogleParams,
         ThinkSettingsV1Provider_GroqParams,
+        ThinkSettingsV1Provider_NvidiaParams,
         ThinkSettingsV1Provider_OpenAiParams,
     )
     from .update_project_member_scopes_v1response import UpdateProjectMemberScopesV1ResponseParams
@@ -237,7 +238,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CartesiaParams": ".cartesia",
     "CartesiaVoiceParams": ".cartesia_voice",
     "CreateAgentConfigurationV1ResponseParams": ".create_agent_configuration_v1response",
-    "CreateKeyV1RequestParams": ".create_key_v1request",
     "CreateKeyV1ResponseParams": ".create_key_v1response",
     "CreateProjectDistributionCredentialsV1ResponseDistributionCredentialsParams": ".create_project_distribution_credentials_v1response_distribution_credentials",
     "CreateProjectDistributionCredentialsV1ResponseMemberParams": ".create_project_distribution_credentials_v1response_member",
@@ -329,6 +329,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ListenV1ResponseResultsUtterancesParams": ".listen_v1response_results_utterances",
     "ListenV2KeytermParams": ".listen_v2keyterm",
     "ListenV2LanguageHintParams": ".listen_v2language_hint",
+    "NvidiaParams": ".nvidia",
     "OpenAiSpeakProviderParams": ".open_ai_speak_provider",
     "OpenAiThinkProviderParams": ".open_ai_think_provider",
     "ProjectRequestResponseParams": ".project_request_response",
@@ -376,6 +377,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ThinkSettingsV1Provider_DeepgramParams": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_GoogleParams": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_GroqParams": ".think_settings_v1provider",
+    "ThinkSettingsV1Provider_NvidiaParams": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_OpenAiParams": ".think_settings_v1provider",
     "UpdateProjectMemberScopesV1ResponseParams": ".update_project_member_scopes_v1response",
     "UpdateProjectV1ResponseParams": ".update_project_v1response",
@@ -388,22 +390,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UsageV1ResponseParams": ".usage_v1response",
     "UsageV1ResponseResolutionParams": ".usage_v1response_resolution",
 }
-
-_dynamic_imports.update(
-    {
-        "SharedIntentsResultsParams": ".shared_intents_results",
-        "SharedIntentsResultsIntentsParams": ".shared_intents_results_intents",
-        "SharedIntentsResultsIntentsSegmentsItemParams": ".shared_intents_results_intents_segments_item",
-        "SharedIntentsResultsIntentsSegmentsItemIntentsItemParams": ".shared_intents_results_intents_segments_item_intents_item",
-        "SharedTopicsResultsParams": ".shared_topics_results",
-        "SharedTopicsResultsTopicsParams": ".shared_topics_results_topics",
-        "SharedTopicsResultsTopicsSegmentsItemParams": ".shared_topics_results_topics_segments_item",
-        "SharedTopicsResultsTopicsSegmentsItemTopicsItemParams": ".shared_topics_results_topics_segments_item_topics_item",
-        "CartesiaSpeakProviderVoiceParams": ".cartesia_speak_provider_voice",
-        "CreateKeyV1RequestOneParams": ".create_key_v1request_one",
-        "DeepgramListenProviderV2LanguageHintParams": ".deepgram_listen_provider_v2language_hint",
-    }
-)
 
 
 def __getattr__(attr_name: str) -> typing.Any:
@@ -449,7 +435,6 @@ __all__ = [
     "CartesiaParams",
     "CartesiaVoiceParams",
     "CreateAgentConfigurationV1ResponseParams",
-    "CreateKeyV1RequestParams",
     "CreateKeyV1ResponseParams",
     "CreateProjectDistributionCredentialsV1ResponseDistributionCredentialsParams",
     "CreateProjectDistributionCredentialsV1ResponseMemberParams",
@@ -541,6 +526,7 @@ __all__ = [
     "ListenV1ResponseResultsUtterancesParams",
     "ListenV2KeytermParams",
     "ListenV2LanguageHintParams",
+    "NvidiaParams",
     "OpenAiSpeakProviderParams",
     "OpenAiThinkProviderParams",
     "ProjectRequestResponseParams",
@@ -588,6 +574,7 @@ __all__ = [
     "ThinkSettingsV1Provider_DeepgramParams",
     "ThinkSettingsV1Provider_GoogleParams",
     "ThinkSettingsV1Provider_GroqParams",
+    "ThinkSettingsV1Provider_NvidiaParams",
     "ThinkSettingsV1Provider_OpenAiParams",
     "UpdateProjectMemberScopesV1ResponseParams",
     "UpdateProjectV1ResponseParams",
@@ -600,19 +587,3 @@ __all__ = [
     "UsageV1ResponseParams",
     "UsageV1ResponseResolutionParams",
 ]
-
-__all__.extend(
-    [
-        "SharedIntentsResultsParams",
-        "SharedIntentsResultsIntentsParams",
-        "SharedIntentsResultsIntentsSegmentsItemParams",
-        "SharedIntentsResultsIntentsSegmentsItemIntentsItemParams",
-        "SharedTopicsResultsParams",
-        "SharedTopicsResultsTopicsParams",
-        "SharedTopicsResultsTopicsSegmentsItemParams",
-        "SharedTopicsResultsTopicsSegmentsItemTopicsItemParams",
-        "CartesiaSpeakProviderVoiceParams",
-        "CreateKeyV1RequestOneParams",
-        "DeepgramListenProviderV2LanguageHintParams",
-    ]
-)
