@@ -12,6 +12,7 @@ from .....core.parse_error import ParsingError
 from .....core.request_options import RequestOptions
 from .....core.unchecked_base_model import construct_type
 from .....errors.bad_request_error import BadRequestError
+from .....requests.create_key_v1request import CreateKeyV1RequestParams
 from .....types.create_key_v1response import CreateKeyV1Response
 from .....types.delete_project_key_v1response import DeleteProjectKeyV1Response
 from .....types.get_project_key_v1response import GetProjectKeyV1Response
@@ -21,6 +22,47 @@ from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
+
+
+def _build_create_key_body(
+    request: typing.Optional[typing.Any],
+    comment: typing.Optional[str],
+    scopes: typing.Optional[typing.Sequence[str]],
+    tags: typing.Optional[typing.Sequence[str]],
+    expiration_date: typing.Optional[dt.datetime],
+    time_to_live_in_seconds: typing.Optional[float],
+) -> typing.Dict[str, typing.Any]:
+    """Build the create-key request body from either the current or the deprecated call shape.
+
+    Through SDK 7.20 this endpoint took one opaque `request` mapping, typed `Any`, which the SDK
+    forwarded to the server without validating or filtering it. The 2026-12-01 regen replaced it
+    with explicit keyword arguments, which raises TypeError for every caller written against an
+    earlier release, so the old form is still accepted.
+
+    The legacy path stays a passthrough on purpose: unknown keys are forwarded and no field is
+    required, because the server, not the SDK, decided what a valid body was. Adding validation
+    here would reject payloads that used to reach the API. Explicit keyword arguments are applied
+    on top of the mapping, so they win where both supply a key.
+    """
+    body: typing.Dict[str, typing.Any] = {}
+    if request is not None:
+        if not isinstance(request, dict):
+            raise TypeError(f"`request` must be a mapping, got {type(request).__name__}")
+        body.update(request)
+    elif comment is None or scopes is None:
+        missing = "comment" if comment is None else "scopes"
+        raise TypeError(f"create() missing required keyword argument: {missing!r}")
+    if comment is not None:
+        body["comment"] = comment
+    if scopes is not None:
+        body["scopes"] = scopes
+    if tags is not OMIT:
+        body["tags"] = tags
+    if expiration_date is not OMIT:
+        body["expiration_date"] = expiration_date
+    if time_to_live_in_seconds is not OMIT:
+        body["time_to_live_in_seconds"] = time_to_live_in_seconds
+    return body
 
 
 class RawKeysClient:
@@ -96,11 +138,12 @@ class RawKeysClient:
         self,
         project_id: str,
         *,
-        comment: str,
-        scopes: typing.Sequence[str],
+        comment: typing.Optional[str] = None,
+        scopes: typing.Optional[typing.Sequence[str]] = None,
         tags: typing.Optional[typing.Sequence[str]] = OMIT,
         expiration_date: typing.Optional[dt.datetime] = OMIT,
         time_to_live_in_seconds: typing.Optional[float] = OMIT,
+        request: typing.Optional[CreateKeyV1RequestParams] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[CreateKeyV1Response]:
         """
@@ -111,15 +154,19 @@ class RawKeysClient:
         project_id : str
             The unique identifier of the project
 
-        comment : str
+        comment : typing.Optional[str]
 
-        scopes : typing.Sequence[str]
+        scopes : typing.Optional[typing.Sequence[str]]
 
         tags : typing.Optional[typing.Sequence[str]]
 
         expiration_date : typing.Optional[dt.datetime]
 
         time_to_live_in_seconds : typing.Optional[float]
+
+        request : typing.Optional[CreateKeyV1RequestParams]
+            Deprecated. The pre-2026-12 single-mapping form of this call. Its keys are forwarded
+            as the request body; the arguments above override the matching keys.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -129,17 +176,12 @@ class RawKeysClient:
         HttpResponse[CreateKeyV1Response]
             API key created successfully
         """
+        _body = _build_create_key_body(request, comment, scopes, tags, expiration_date, time_to_live_in_seconds)
         _response = self._client_wrapper.httpx_client.request(
             f"v1/projects/{encode_path_param(project_id)}/keys",
             base_url=self._client_wrapper.get_environment().base,
             method="POST",
-            json={
-                "comment": comment,
-                "scopes": scopes,
-                "tags": tags,
-                "expiration_date": expiration_date,
-                "time_to_live_in_seconds": time_to_live_in_seconds,
-            },
+            json=_body,
             headers={
                 "content-type": "application/json",
             },
@@ -366,11 +408,12 @@ class AsyncRawKeysClient:
         self,
         project_id: str,
         *,
-        comment: str,
-        scopes: typing.Sequence[str],
+        comment: typing.Optional[str] = None,
+        scopes: typing.Optional[typing.Sequence[str]] = None,
         tags: typing.Optional[typing.Sequence[str]] = OMIT,
         expiration_date: typing.Optional[dt.datetime] = OMIT,
         time_to_live_in_seconds: typing.Optional[float] = OMIT,
+        request: typing.Optional[CreateKeyV1RequestParams] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[CreateKeyV1Response]:
         """
@@ -381,15 +424,19 @@ class AsyncRawKeysClient:
         project_id : str
             The unique identifier of the project
 
-        comment : str
+        comment : typing.Optional[str]
 
-        scopes : typing.Sequence[str]
+        scopes : typing.Optional[typing.Sequence[str]]
 
         tags : typing.Optional[typing.Sequence[str]]
 
         expiration_date : typing.Optional[dt.datetime]
 
         time_to_live_in_seconds : typing.Optional[float]
+
+        request : typing.Optional[CreateKeyV1RequestParams]
+            Deprecated. The pre-2026-12 single-mapping form of this call. Its keys are forwarded
+            as the request body; the arguments above override the matching keys.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -399,17 +446,12 @@ class AsyncRawKeysClient:
         AsyncHttpResponse[CreateKeyV1Response]
             API key created successfully
         """
+        _body = _build_create_key_body(request, comment, scopes, tags, expiration_date, time_to_live_in_seconds)
         _response = await self._client_wrapper.httpx_client.request(
             f"v1/projects/{encode_path_param(project_id)}/keys",
             base_url=self._client_wrapper.get_environment().base,
             method="POST",
-            json={
-                "comment": comment,
-                "scopes": scopes,
-                "tags": tags,
-                "expiration_date": expiration_date,
-                "time_to_live_in_seconds": time_to_live_in_seconds,
-            },
+            json=_body,
             headers={
                 "content-type": "application/json",
             },

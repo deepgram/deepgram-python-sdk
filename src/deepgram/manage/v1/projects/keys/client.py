@@ -5,6 +5,7 @@ import typing
 
 from .....core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from .....core.request_options import RequestOptions
+from .....requests.create_key_v1request import CreateKeyV1RequestParams
 from .....types.create_key_v1response import CreateKeyV1Response
 from .....types.delete_project_key_v1response import DeleteProjectKeyV1Response
 from .....types.get_project_key_v1response import GetProjectKeyV1Response
@@ -76,11 +77,12 @@ class KeysClient:
         self,
         project_id: str,
         *,
-        comment: str,
-        scopes: typing.Sequence[str],
+        comment: typing.Optional[str] = None,
+        scopes: typing.Optional[typing.Sequence[str]] = None,
         tags: typing.Optional[typing.Sequence[str]] = OMIT,
         expiration_date: typing.Optional[dt.datetime] = OMIT,
         time_to_live_in_seconds: typing.Optional[float] = OMIT,
+        request: typing.Optional[CreateKeyV1RequestParams] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateKeyV1Response:
         """
@@ -91,15 +93,19 @@ class KeysClient:
         project_id : str
             The unique identifier of the project
 
-        comment : str
+        comment : typing.Optional[str]
 
-        scopes : typing.Sequence[str]
+        scopes : typing.Optional[typing.Sequence[str]]
 
         tags : typing.Optional[typing.Sequence[str]]
 
         expiration_date : typing.Optional[dt.datetime]
 
         time_to_live_in_seconds : typing.Optional[float]
+
+        request : typing.Optional[CreateKeyV1RequestParams]
+            Deprecated. The pre-2026-12 single-mapping form of this call. Its keys are unpacked
+            into the arguments above, which take precedence when both are supplied.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -129,6 +135,7 @@ class KeysClient:
             tags=tags,
             expiration_date=expiration_date,
             time_to_live_in_seconds=time_to_live_in_seconds,
+            request=request,
             request_options=request_options,
         )
         return _response.data
@@ -276,11 +283,12 @@ class AsyncKeysClient:
         self,
         project_id: str,
         *,
-        comment: str,
-        scopes: typing.Sequence[str],
+        comment: typing.Optional[str] = None,
+        scopes: typing.Optional[typing.Sequence[str]] = None,
         tags: typing.Optional[typing.Sequence[str]] = OMIT,
         expiration_date: typing.Optional[dt.datetime] = OMIT,
         time_to_live_in_seconds: typing.Optional[float] = OMIT,
+        request: typing.Optional[CreateKeyV1RequestParams] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateKeyV1Response:
         """
@@ -291,15 +299,19 @@ class AsyncKeysClient:
         project_id : str
             The unique identifier of the project
 
-        comment : str
+        comment : typing.Optional[str]
 
-        scopes : typing.Sequence[str]
+        scopes : typing.Optional[typing.Sequence[str]]
 
         tags : typing.Optional[typing.Sequence[str]]
 
         expiration_date : typing.Optional[dt.datetime]
 
         time_to_live_in_seconds : typing.Optional[float]
+
+        request : typing.Optional[CreateKeyV1RequestParams]
+            Deprecated. The pre-2026-12 single-mapping form of this call. Its keys are unpacked
+            into the arguments above, which take precedence when both are supplied.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -337,6 +349,7 @@ class AsyncKeysClient:
             tags=tags,
             expiration_date=expiration_date,
             time_to_live_in_seconds=time_to_live_in_seconds,
+            request=request,
             request_options=request_options,
         )
         return _response.data
