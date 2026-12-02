@@ -1529,7 +1529,50 @@ client.manage.v1.projects.keys.create(
 <dl>
 <dd>
 
-**request:** `CreateKeyV1RequestOne` 
+<dl>
+<dd>
+
+**comment:** `typing.Optional[str]` — Required unless the deprecated `request` argument is supplied.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**scopes:** `typing.Optional[typing.Sequence[str]]` — Required unless the deprecated `request` argument is supplied.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tags:** `typing.Optional[typing.Sequence[str]]`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expiration_date:** `typing.Optional[dt.datetime]`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**time_to_live_in_seconds:** `typing.Optional[float]`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `typing.Optional[CreateKeyV1RequestParams]` — Deprecated. The pre-2026-12 single-mapping form of this call. It is forwarded as the request body; the arguments above override the matching keys.
     
 </dd>
 </dl>

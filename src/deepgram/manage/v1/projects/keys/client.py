@@ -94,8 +94,10 @@ class KeysClient:
             The unique identifier of the project
 
         comment : typing.Optional[str]
+            Required unless the deprecated `request` argument is supplied.
 
         scopes : typing.Optional[typing.Sequence[str]]
+            Required unless the deprecated `request` argument is supplied.
 
         tags : typing.Optional[typing.Sequence[str]]
 
@@ -300,8 +302,10 @@ class AsyncKeysClient:
             The unique identifier of the project
 
         comment : typing.Optional[str]
+            Required unless the deprecated `request` argument is supplied.
 
         scopes : typing.Optional[typing.Sequence[str]]
+            Required unless the deprecated `request` argument is supplied.
 
         tags : typing.Optional[typing.Sequence[str]]
 
