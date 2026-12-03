@@ -400,13 +400,13 @@
         },
         "pathParameters": {
           "project_id": {
-            "equalTo": "project_id"
+            "equalTo": "123456-7890-1234-5678-901234"
           }
         }
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"api_key_id\": \"api_key_id\",\n  \"key\": \"key\",\n  \"comment\": \"comment\",\n  \"scopes\": [\n    \"scopes\",\n    \"scopes\"\n  ],\n  \"tags\": [\n    \"tags\",\n    \"tags\"\n  ],\n  \"expiration_date\": \"2024-01-15T09:30:00Z\"\n}",
+        "body": "{\n  \"api_key_id\": \"1234567890abcdef1234567890abcdef\",\n  \"key\": \"1234567890abcdef1234567890abcdef\",\n  \"comment\": \"a comment\",\n  \"scopes\": [\n    \"member\"\n  ],\n  \"tags\": [\n    \"tag-1\"\n  ],\n  \"expiration_date\": \"2024-05-01T00:00:00Z\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }

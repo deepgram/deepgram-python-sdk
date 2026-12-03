@@ -216,6 +216,8 @@ if typing.TYPE_CHECKING:
     from .listen_v2redact_usage import ListenV2RedactUsage
     from .listen_v2sample_rate import ListenV2SampleRate
     from .listen_v2tag import ListenV2Tag
+    from .nvidia import Nvidia
+    from .nvidia_reasoning_mode import NvidiaReasoningMode
     from .open_ai_speak_provider import OpenAiSpeakProvider
     from .open_ai_speak_provider_model import OpenAiSpeakProviderModel
     from .open_ai_speak_provider_voice import OpenAiSpeakProviderVoice
@@ -286,6 +288,7 @@ if typing.TYPE_CHECKING:
         ThinkSettingsV1Provider_Deepgram,
         ThinkSettingsV1Provider_Google,
         ThinkSettingsV1Provider_Groq,
+        ThinkSettingsV1Provider_Nvidia,
         ThinkSettingsV1Provider_OpenAi,
     )
     from .update_project_member_scopes_v1response import UpdateProjectMemberScopesV1Response
@@ -477,6 +480,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ListenV2RedactUsage": ".listen_v2redact_usage",
     "ListenV2SampleRate": ".listen_v2sample_rate",
     "ListenV2Tag": ".listen_v2tag",
+    "Nvidia": ".nvidia",
+    "NvidiaReasoningMode": ".nvidia_reasoning_mode",
     "OpenAiSpeakProvider": ".open_ai_speak_provider",
     "OpenAiSpeakProviderModel": ".open_ai_speak_provider_model",
     "OpenAiSpeakProviderVoice": ".open_ai_speak_provider_voice",
@@ -544,6 +549,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ThinkSettingsV1Provider_Deepgram": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_Google": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_Groq": ".think_settings_v1provider",
+    "ThinkSettingsV1Provider_Nvidia": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_OpenAi": ".think_settings_v1provider",
     "UpdateProjectMemberScopesV1Response": ".update_project_member_scopes_v1response",
     "UpdateProjectV1Response": ".update_project_v1response",
@@ -780,6 +786,8 @@ __all__ = [
     "ListenV2RedactUsage",
     "ListenV2SampleRate",
     "ListenV2Tag",
+    "Nvidia",
+    "NvidiaReasoningMode",
     "OpenAiSpeakProvider",
     "OpenAiSpeakProviderModel",
     "OpenAiSpeakProviderVoice",
@@ -847,6 +855,7 @@ __all__ = [
     "ThinkSettingsV1Provider_Deepgram",
     "ThinkSettingsV1Provider_Google",
     "ThinkSettingsV1Provider_Groq",
+    "ThinkSettingsV1Provider_Nvidia",
     "ThinkSettingsV1Provider_OpenAi",
     "UpdateProjectMemberScopesV1Response",
     "UpdateProjectV1Response",

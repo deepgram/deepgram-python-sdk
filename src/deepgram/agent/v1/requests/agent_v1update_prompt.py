@@ -13,5 +13,5 @@ class AgentV1UpdatePromptParams(typing_extensions.TypedDict):
 
     prompt: str
     """
-    The new system prompt to be used by the agent
+    Text appended to the current system prompt
     """

@@ -12,6 +12,7 @@ from ..types.deepgram_think_provider_reasoning_mode import DeepgramThinkProvider
 from ..types.google_model import GoogleModel
 from ..types.google_version import GoogleVersion
 from ..types.groq_reasoning_mode import GroqReasoningMode
+from ..types.nvidia_reasoning_mode import NvidiaReasoningMode
 from ..types.open_ai_think_provider_model import OpenAiThinkProviderModel
 from ..types.open_ai_think_provider_reasoning_mode import OpenAiThinkProviderReasoningMode
 from .aws_bedrock_think_provider_credentials import AwsBedrockThinkProviderCredentialsParams
@@ -54,6 +55,14 @@ class ThinkSettingsV1Provider_GroqParams(typing_extensions.TypedDict):
     reasoning_mode: typing_extensions.NotRequired[GroqReasoningMode]
 
 
+class ThinkSettingsV1Provider_NvidiaParams(typing_extensions.TypedDict):
+    type: typing.Literal["nvidia"]
+    version: typing_extensions.NotRequired[typing.Literal["v1"]]
+    model: str
+    temperature: typing_extensions.NotRequired[float]
+    reasoning_mode: typing_extensions.NotRequired[NvidiaReasoningMode]
+
+
 class ThinkSettingsV1Provider_DeepgramParams(typing_extensions.TypedDict):
     type: typing.Literal["deepgram"]
     model: DeepgramThinkProviderModel
@@ -69,5 +78,6 @@ ThinkSettingsV1ProviderParams = typing.Union[
     ThinkSettingsV1Provider_AnthropicParams,
     ThinkSettingsV1Provider_GoogleParams,
     ThinkSettingsV1Provider_GroqParams,
+    ThinkSettingsV1Provider_NvidiaParams,
     ThinkSettingsV1Provider_DeepgramParams,
 ]

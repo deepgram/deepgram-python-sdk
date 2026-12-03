@@ -15,7 +15,7 @@ class ThinkSettingsV1(UncheckedBaseModel):
     provider: ThinkSettingsV1Provider
     endpoint: typing.Optional[ThinkSettingsV1Endpoint] = pydantic.Field(default=None)
     """
-    Optional for non-Deepgram LLM providers. When present, must include url field and headers object
+    Omit for deepgram: a deepgram provider with an endpoint is rejected with INVALID_SETTINGS. Optional for open_ai, anthropic, google, groq, and nvidia, where Deepgram provides managed LLMs. Required for aws_bedrock. When present, must include url; headers is optional
     """
 
     functions: typing.Optional[typing.List[ThinkSettingsV1FunctionsItem]] = None

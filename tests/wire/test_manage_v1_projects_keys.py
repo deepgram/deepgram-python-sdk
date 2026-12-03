@@ -19,18 +19,25 @@ def test_manage_v1_projects_keys_create() -> None:
     test_id = "manage.v1.projects.keys.create.0"
     client = get_client(test_id)
     client.manage.v1.projects.keys.create(
-        project_id="project_id",
-        request={"key": "value"},
+        project_id="123456-7890-1234-5678-901234",
+        comment="A comment",
+        scopes=["admin"],
     )
-    verify_request_count(test_id, "POST", "/v1/projects/project_id/keys", None, 1)
+    verify_request_count(test_id, "POST", "/v1/projects/123456-7890-1234-5678-901234/keys", None, 1)
 
 
-def test_manage_v1_projects_keys_create_with_old_request_alias() -> None:
-    test_id = "manage.v1.projects.keys.create.compat"
+def test_manage_v1_projects_keys_create_with_legacy_request_mapping() -> None:
+    """The pre-2026-12 single-mapping form of create() still reaches the same request.
+
+    The 2026-12-01 regen replaced the opaque `request` argument with explicit keyword arguments.
+    Callers written against every prior release pass `request=`, so that form is still unpacked;
+    this pins it, along with the `CreateKeyV1RequestOneParams` alias they annotate it with.
+    """
+    test_id = "manage.v1.projects.keys.create.legacy_request"
     client = get_client(test_id)
-    request: CreateKeyV1RequestOneParams = {"key": "value"}
-    client.manage.v1.projects.keys.create(project_id="project_id", request=request)
-    verify_request_count(test_id, "POST", "/v1/projects/project_id/keys", None, 1)
+    request: CreateKeyV1RequestOneParams = {"comment": "A comment", "scopes": ["admin"]}
+    client.manage.v1.projects.keys.create(project_id="123456-7890-1234-5678-901234", request=request)
+    verify_request_count(test_id, "POST", "/v1/projects/123456-7890-1234-5678-901234/keys", None, 1)
 
 
 def test_manage_v1_projects_keys_get() -> None:

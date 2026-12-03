@@ -153,6 +153,7 @@ if typing.TYPE_CHECKING:
     )
     from .listen_v2keyterm import ListenV2KeytermParams
     from .listen_v2language_hint import ListenV2LanguageHintParams
+    from .nvidia import NvidiaParams
     from .open_ai_speak_provider import OpenAiSpeakProviderParams
     from .open_ai_think_provider import OpenAiThinkProviderParams
     from .project_request_response import ProjectRequestResponseParams
@@ -203,6 +204,7 @@ if typing.TYPE_CHECKING:
         ThinkSettingsV1Provider_DeepgramParams,
         ThinkSettingsV1Provider_GoogleParams,
         ThinkSettingsV1Provider_GroqParams,
+        ThinkSettingsV1Provider_NvidiaParams,
         ThinkSettingsV1Provider_OpenAiParams,
     )
     from .update_project_member_scopes_v1response import UpdateProjectMemberScopesV1ResponseParams
@@ -329,6 +331,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ListenV1ResponseResultsUtterancesParams": ".listen_v1response_results_utterances",
     "ListenV2KeytermParams": ".listen_v2keyterm",
     "ListenV2LanguageHintParams": ".listen_v2language_hint",
+    "NvidiaParams": ".nvidia",
     "OpenAiSpeakProviderParams": ".open_ai_speak_provider",
     "OpenAiThinkProviderParams": ".open_ai_think_provider",
     "ProjectRequestResponseParams": ".project_request_response",
@@ -376,6 +379,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ThinkSettingsV1Provider_DeepgramParams": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_GoogleParams": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_GroqParams": ".think_settings_v1provider",
+    "ThinkSettingsV1Provider_NvidiaParams": ".think_settings_v1provider",
     "ThinkSettingsV1Provider_OpenAiParams": ".think_settings_v1provider",
     "UpdateProjectMemberScopesV1ResponseParams": ".update_project_member_scopes_v1response",
     "UpdateProjectV1ResponseParams": ".update_project_v1response",
@@ -541,6 +545,7 @@ __all__ = [
     "ListenV1ResponseResultsUtterancesParams",
     "ListenV2KeytermParams",
     "ListenV2LanguageHintParams",
+    "NvidiaParams",
     "OpenAiSpeakProviderParams",
     "OpenAiThinkProviderParams",
     "ProjectRequestResponseParams",
@@ -588,6 +593,7 @@ __all__ = [
     "ThinkSettingsV1Provider_DeepgramParams",
     "ThinkSettingsV1Provider_GoogleParams",
     "ThinkSettingsV1Provider_GroqParams",
+    "ThinkSettingsV1Provider_NvidiaParams",
     "ThinkSettingsV1Provider_OpenAiParams",
     "UpdateProjectMemberScopesV1ResponseParams",
     "UpdateProjectV1ResponseParams",
