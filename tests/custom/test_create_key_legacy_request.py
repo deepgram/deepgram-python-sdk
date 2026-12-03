@@ -1,6 +1,6 @@
 """Regression coverage for the deprecated ``request`` argument on create-key.
 
-Through SDK 7.20, ``manage.v1.projects.keys.create`` took a single ``request`` argument annotated
+Through SDK 7.21, ``manage.v1.projects.keys.create`` took a single ``request`` argument annotated
 ``Any``, which the SDK handed to the JSON encoder without inspecting it. The 2026-12-01 Fern
 regeneration replaced it with explicit keyword arguments, which raises ``TypeError`` for every
 caller written against an earlier release.
