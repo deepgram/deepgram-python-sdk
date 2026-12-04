@@ -126,3 +126,13 @@ def test_add_pronunciation_and_ssml() -> None:
 def test_text_builder_from_ssml_updates_counts() -> None:
     builder = TextBuilder().from_ssml('Hi <break time="500ms"/> there')
     assert r"\{pause:500ms\}" in builder.build()
+
+
+def test_ssml_to_deepgram_decodes_xml_entities() -> None:
+    result = ssml_to_deepgram("<speak>Call AT&amp;T, it&apos;s open &quot;now&quot;.</speak>")
+    assert result == 'Call AT&T, it\'s open "now".'
+
+
+def test_ssml_to_deepgram_decodes_phoneme_entities() -> None:
+    result = ssml_to_deepgram('<phoneme alphabet="ipa" ph="t&#601;">AT&amp;T</phoneme>')
+    assert result == r'\{"word": "AT&T", "pronounce": "tə"\}'
