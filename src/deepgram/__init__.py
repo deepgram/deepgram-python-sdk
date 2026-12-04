@@ -38,7 +38,6 @@ if typing.TYPE_CHECKING:
         CartesiaModelId,
         CartesiaVoice,
         CreateAgentConfigurationV1Response,
-        CreateKeyV1Request,
         CreateKeyV1Response,
         CreateProjectDistributionCredentialsV1Response,
         CreateProjectDistributionCredentialsV1ResponseDistributionCredentials,
@@ -294,7 +293,6 @@ if typing.TYPE_CHECKING:
         CartesiaParams,
         CartesiaVoiceParams,
         CreateAgentConfigurationV1ResponseParams,
-        CreateKeyV1RequestParams,
         CreateKeyV1ResponseParams,
         CreateProjectDistributionCredentialsV1ResponseDistributionCredentialsParams,
         CreateProjectDistributionCredentialsV1ResponseMemberParams,
@@ -503,8 +501,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CartesiaVoiceParams": ".requests",
     "CreateAgentConfigurationV1Response": ".types",
     "CreateAgentConfigurationV1ResponseParams": ".requests",
-    "CreateKeyV1Request": ".types",
-    "CreateKeyV1RequestParams": ".requests",
     "CreateKeyV1Response": ".types",
     "CreateKeyV1ResponseParams": ".requests",
     "CreateProjectDistributionCredentialsV1Response": ".types",
@@ -898,38 +894,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "voice_agent": ".voice_agent",
 }
 
-_dynamic_imports.update(
-    {
-        "SharedIntentsResults": ".types",
-        "SharedIntentsResultsIntents": ".types",
-        "SharedIntentsResultsIntentsParams": ".requests",
-        "SharedIntentsResultsIntentsSegmentsItem": ".types",
-        "SharedIntentsResultsIntentsSegmentsItemIntentsItem": ".types",
-        "SharedIntentsResultsIntentsSegmentsItemIntentsItemParams": ".requests",
-        "SharedIntentsResultsIntentsSegmentsItemParams": ".requests",
-        "SharedIntentsResultsParams": ".requests",
-        "SharedTopicsResults": ".types",
-        "SharedTopicsResultsParams": ".requests",
-        "SharedTopicsResultsTopics": ".types",
-        "SharedTopicsResultsTopicsParams": ".requests",
-        "SharedTopicsResultsTopicsSegmentsItem": ".types",
-        "SharedTopicsResultsTopicsSegmentsItemParams": ".requests",
-        "SharedTopicsResultsTopicsSegmentsItemTopicsItem": ".types",
-        "SharedTopicsResultsTopicsSegmentsItemTopicsItemParams": ".requests",
-        "AnthropicThinkProviderModel": ".types",
-        "CartesiaSpeakProviderModelId": ".types",
-        "CartesiaSpeakProviderVoice": ".types",
-        "CartesiaSpeakProviderVoiceParams": ".requests",
-        "CreateKeyV1RequestOne": ".types",
-        "DeepgramListenProviderV2LanguageHint": ".types",
-        "DeepgramListenProviderV2LanguageHintParams": ".requests",
-        "DeepgramSpeakProviderModel": ".types",
-        "GoogleThinkProviderModel": ".types",
-        "GoogleThinkProviderVersion": ".types",
-        "GroqThinkProviderReasoningMode": ".types",
-    }
-)
-
 
 def __getattr__(attr_name: str) -> typing.Any:
     module_name = _dynamic_imports.get(attr_name)
@@ -1007,8 +971,6 @@ __all__ = [
     "CartesiaVoiceParams",
     "CreateAgentConfigurationV1Response",
     "CreateAgentConfigurationV1ResponseParams",
-    "CreateKeyV1Request",
-    "CreateKeyV1RequestParams",
     "CreateKeyV1Response",
     "CreateKeyV1ResponseParams",
     "CreateProjectDistributionCredentialsV1Response",
@@ -1401,35 +1363,3 @@ __all__ = [
     "speak",
     "voice_agent",
 ]
-
-__all__.extend(
-    [
-        "SharedIntentsResults",
-        "SharedIntentsResultsIntents",
-        "SharedIntentsResultsIntentsParams",
-        "SharedIntentsResultsIntentsSegmentsItem",
-        "SharedIntentsResultsIntentsSegmentsItemIntentsItem",
-        "SharedIntentsResultsIntentsSegmentsItemIntentsItemParams",
-        "SharedIntentsResultsIntentsSegmentsItemParams",
-        "SharedIntentsResultsParams",
-        "SharedTopicsResults",
-        "SharedTopicsResultsParams",
-        "SharedTopicsResultsTopics",
-        "SharedTopicsResultsTopicsParams",
-        "SharedTopicsResultsTopicsSegmentsItem",
-        "SharedTopicsResultsTopicsSegmentsItemParams",
-        "SharedTopicsResultsTopicsSegmentsItemTopicsItem",
-        "SharedTopicsResultsTopicsSegmentsItemTopicsItemParams",
-        "AnthropicThinkProviderModel",
-        "CartesiaSpeakProviderModelId",
-        "CartesiaSpeakProviderVoice",
-        "CartesiaSpeakProviderVoiceParams",
-        "CreateKeyV1RequestOne",
-        "DeepgramListenProviderV2LanguageHint",
-        "DeepgramListenProviderV2LanguageHintParams",
-        "DeepgramSpeakProviderModel",
-        "GoogleThinkProviderModel",
-        "GoogleThinkProviderVersion",
-        "GroqThinkProviderReasoningMode",
-    ]
-)
