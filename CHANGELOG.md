@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.21.1](https://github.com/deepgram/deepgram-python-sdk/compare/v7.21.0...v7.21.1) (2026-12-04)
+
+
+### Documentation
+
+* **manage:** fix create-key reference nesting and stale version mentions ([#843](https://github.com/deepgram/deepgram-python-sdk/issues/843)) ([71bb551](https://github.com/deepgram/deepgram-python-sdk/commit/71bb55118b04737d93defbd9375f723dae83bc4d))
+
 ## [7.21.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.20.0...v7.21.0) (2026-11-30)
 
 
