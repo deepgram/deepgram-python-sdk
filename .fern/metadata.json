@@ -21,8 +21,9 @@
       "skip_validation": true
     }
   },
-  "originGitCommit": "a70c45e45ad40df616f6103f8bd5e54fee0bff2a",
+  "originGitCommit": "31bcf4463a5f3fa4b4c820afab911dbd9bcb3571",
   "originGitCommitIsDirty": true,
-  "invokedBy": "manual",
+  "invokedBy": "ci",
+  "ciProvider": "github",
   "sdkVersion": "7.21.0"
 }
