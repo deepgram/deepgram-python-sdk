@@ -25,5 +25,5 @@
   "originGitCommitIsDirty": true,
   "invokedBy": "ci",
   "ciProvider": "github",
-  "sdkVersion": "7.21.1"
+  "sdkVersion": "7.21.0"
 }

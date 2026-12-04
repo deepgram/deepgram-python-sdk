@@ -27,6 +27,7 @@ if typing.TYPE_CHECKING:
     from .cartesia import CartesiaParams
     from .cartesia_voice import CartesiaVoiceParams
     from .create_agent_configuration_v1response import CreateAgentConfigurationV1ResponseParams
+    from .create_key_v1request import CreateKeyV1RequestParams
     from .create_key_v1response import CreateKeyV1ResponseParams
     from .create_project_distribution_credentials_v1response import CreateProjectDistributionCredentialsV1ResponseParams
     from .create_project_distribution_credentials_v1response_distribution_credentials import (
@@ -238,6 +239,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CartesiaParams": ".cartesia",
     "CartesiaVoiceParams": ".cartesia_voice",
     "CreateAgentConfigurationV1ResponseParams": ".create_agent_configuration_v1response",
+    "CreateKeyV1RequestParams": ".create_key_v1request",
     "CreateKeyV1ResponseParams": ".create_key_v1response",
     "CreateProjectDistributionCredentialsV1ResponseDistributionCredentialsParams": ".create_project_distribution_credentials_v1response_distribution_credentials",
     "CreateProjectDistributionCredentialsV1ResponseMemberParams": ".create_project_distribution_credentials_v1response_member",
@@ -391,6 +393,22 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UsageV1ResponseResolutionParams": ".usage_v1response_resolution",
 }
 
+_dynamic_imports.update(
+    {
+        "SharedIntentsResultsParams": ".shared_intents_results",
+        "SharedIntentsResultsIntentsParams": ".shared_intents_results_intents",
+        "SharedIntentsResultsIntentsSegmentsItemParams": ".shared_intents_results_intents_segments_item",
+        "SharedIntentsResultsIntentsSegmentsItemIntentsItemParams": ".shared_intents_results_intents_segments_item_intents_item",
+        "SharedTopicsResultsParams": ".shared_topics_results",
+        "SharedTopicsResultsTopicsParams": ".shared_topics_results_topics",
+        "SharedTopicsResultsTopicsSegmentsItemParams": ".shared_topics_results_topics_segments_item",
+        "SharedTopicsResultsTopicsSegmentsItemTopicsItemParams": ".shared_topics_results_topics_segments_item_topics_item",
+        "CartesiaSpeakProviderVoiceParams": ".cartesia_speak_provider_voice",
+        "CreateKeyV1RequestOneParams": ".create_key_v1request_one",
+        "DeepgramListenProviderV2LanguageHintParams": ".deepgram_listen_provider_v2language_hint",
+    }
+)
+
 
 def __getattr__(attr_name: str) -> typing.Any:
     module_name = _dynamic_imports.get(attr_name)
@@ -435,6 +453,7 @@ __all__ = [
     "CartesiaParams",
     "CartesiaVoiceParams",
     "CreateAgentConfigurationV1ResponseParams",
+    "CreateKeyV1RequestParams",
     "CreateKeyV1ResponseParams",
     "CreateProjectDistributionCredentialsV1ResponseDistributionCredentialsParams",
     "CreateProjectDistributionCredentialsV1ResponseMemberParams",
@@ -587,3 +606,19 @@ __all__ = [
     "UsageV1ResponseParams",
     "UsageV1ResponseResolutionParams",
 ]
+
+__all__.extend(
+    [
+        "SharedIntentsResultsParams",
+        "SharedIntentsResultsIntentsParams",
+        "SharedIntentsResultsIntentsSegmentsItemParams",
+        "SharedIntentsResultsIntentsSegmentsItemIntentsItemParams",
+        "SharedTopicsResultsParams",
+        "SharedTopicsResultsTopicsParams",
+        "SharedTopicsResultsTopicsSegmentsItemParams",
+        "SharedTopicsResultsTopicsSegmentsItemTopicsItemParams",
+        "CartesiaSpeakProviderVoiceParams",
+        "CreateKeyV1RequestOneParams",
+        "DeepgramListenProviderV2LanguageHintParams",
+    ]
+)
