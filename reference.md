@@ -1529,9 +1529,6 @@ client.manage.v1.projects.keys.create(
 <dl>
 <dd>
 
-<dl>
-<dd>
-
 **comment:** `typing.Optional[str]` — Required unless the deprecated `request` argument is supplied.
     
 </dd>

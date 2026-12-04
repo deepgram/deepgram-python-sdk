@@ -35,7 +35,7 @@ def _build_create_key_body(
 ) -> typing.Any:
     """Build the create-key request body from either the current or the deprecated call shape.
 
-    Through SDK 7.20 this endpoint took a single `request` argument annotated `Any`, which the SDK
+    Through SDK 7.21 this endpoint took a single `request` argument annotated `Any`, which the SDK
     handed to the JSON encoder without inspecting it. The 2026-12-01 regeneration replaced it with
     explicit keyword arguments, which raises TypeError for every caller written against an earlier
     release, so the old argument is still accepted.
@@ -72,7 +72,7 @@ def _build_create_key_body(
         body.update(explicit)
         return body
 
-    # Not a mapping, so there is nothing to merge into. Forward it exactly as 7.20 did.
+    # Not a mapping, so there is nothing to merge into. Forward it exactly as 7.21 and earlier did.
     if explicit:
         raise TypeError(
             f"`request` must be a mapping when keyword arguments are also supplied, got {type(request).__name__}"
