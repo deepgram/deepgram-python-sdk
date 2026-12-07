@@ -5,7 +5,7 @@
 
 ### Features
 
-* **regen:** Adds the `Nvidia` think provider to Voice Agent settings as a new `ThinkSettingsV1Provider` arm. It is additive, so existing code is unaffected. The `UpdatePrompt.prompt` docs now say the text is appended to the system prompt rather than replacing it, and the `ThinkSettingsV1.endpoint` docs are updated. `keys.create` keeps accepting the legacy `request` mapping alongside the new keyword arguments, so there is no breaking change. ([77fee48](https://github.com/deepgram/deepgram-python-sdk/commit/77fee48acc5944f58f093528c3456fa4d87ce7e5))
+* **regen:** Adds the `Nvidia` think provider to Voice Agent settings as a new `ThinkSettingsV1Provider` arm. It is additive, so existing code is unaffected. The `UpdatePrompt.prompt` docs now say the text is appended to the system prompt rather than replacing it, and the `ThinkSettingsV1.endpoint` docs are updated. `keys.create` keeps accepting the legacy `request` mapping alongside the new keyword arguments, so there is no breaking change. ([#840](https://github.com/deepgram/deepgram-python-sdk/issues/840)) ([77fee48](https://github.com/deepgram/deepgram-python-sdk/commit/77fee48acc5944f58f093528c3456fa4d87ce7e5))
 
 
 ### Documentation
