@@ -131,3 +131,11 @@ AgentThinkModelsV1ResponseModelsItem = typing_extensions.Annotated[
     ],
     UnionMetadata(discriminant="provider"),
 ]
+
+# Backward-compatible aliases (hand-added, see AGENTS.md): pre-2026-12-08 positional names, kept
+# importable from this module because 7.22.0 exposed them here via incidental imports.
+AgentThinkModelsV1ResponseModelsItemId = AgentThinkModelsV1ResponseModelsItem_AwsBedrock
+AgentThinkModelsV1ResponseModelsItemOne = AgentThinkModelsV1ResponseModelsItem_Anthropic
+AgentThinkModelsV1ResponseModelsItemTwo = AgentThinkModelsV1ResponseModelsItem_Google
+AgentThinkModelsV1ResponseModelsItemThree = AgentThinkModelsV1ResponseModelsItem_Groq
+AgentThinkModelsV1ResponseModelsItemZero = AgentThinkModelsV1ResponseModelsItem_OpenAi

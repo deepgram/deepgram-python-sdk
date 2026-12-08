@@ -475,3 +475,15 @@ def test_legacy_think_model_names_still_match_parsed_list_items() -> None:
         )
         assert isinstance(item, getattr(types_pkg, old)), old
         assert item.provider == provider  # type: ignore[union-attr]
+
+
+def test_legacy_think_model_names_importable_from_generated_union_modules() -> None:
+    # 7.22.0 exposed the old positional names from these generated modules (incidental
+    # imports), so `from ...models_item import AgentThinkModelsV1ResponseModelsItemOne`
+    # worked. The hand-added aliases in the (temporarily frozen) union modules keep that path.
+    import deepgram.requests.agent_think_models_v1response_models_item as requests_item
+    import deepgram.types.agent_think_models_v1response_models_item as types_item
+
+    for old, new, _provider in _THINK_MODEL_UNION_ALIASES:
+        assert getattr(types_item, old) is getattr(types_item, new), old
+        assert getattr(requests_item, old + "Params") is getattr(requests_item, new + "Params"), old

@@ -180,6 +180,13 @@ src/deepgram/types/agent_think_models_v1response_models_item_two_id.py
 src/deepgram/types/agent_think_models_v1response_models_item_zero.py
 src/deepgram/types/agent_think_models_v1response_models_item_zero_id.py
 
+# Generated think-model union modules carrying hand-added aliases for the pre-2026-12-08
+# positional names (so direct imports from these modules keep working). Re-add the alias lines
+# after each regen.
+# [temporarily frozen -- manual patch described above]
+src/deepgram/types/agent_think_models_v1response_models_item.py
+src/deepgram/requests/agent_think_models_v1response_models_item.py
+
 # Backward-compatibility alias shims for the 2026-05-14 listen-provider rename.
 # The spec deduplicated AgentV1SettingsAgent[Context]ListenProviderV1/V2/V2LanguageHint
 # into a single top-level DeepgramListenProvider* type. These hand-written aliases
