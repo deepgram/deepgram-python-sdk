@@ -404,3 +404,51 @@ def test_renamed_agent_history_subtype_aliases_resolve() -> None:
     assert AgentV1HistoryContentRole is ConversationHistoryMessageRole
     assert AgentV1HistoryFunctionCallsFunctionCallsItem is FunctionCallHistoryMessageFunctionCallsItem
     assert AgentV1HistoryFunctionCallsFunctionCallsItemParams is FunctionCallHistoryMessageFunctionCallsItemParams
+
+
+_THINK_MODEL_TYPE_ALIASES = [
+    ("AgentThinkModelsV1ResponseModelsItemId", "AgentThinkModelAwsBedrock"),
+    ("AgentThinkModelsV1ResponseModelsItemOne", "AgentThinkModelAnthropic"),
+    ("AgentThinkModelsV1ResponseModelsItemOneId", "AgentThinkModelAnthropicId"),
+    ("AgentThinkModelsV1ResponseModelsItemTwo", "AgentThinkModelGoogle"),
+    ("AgentThinkModelsV1ResponseModelsItemTwoId", "AgentThinkModelGoogleId"),
+    ("AgentThinkModelsV1ResponseModelsItemThree", "AgentThinkModelGroq"),
+    ("AgentThinkModelsV1ResponseModelsItemZero", "AgentThinkModelOpenAi"),
+    ("AgentThinkModelsV1ResponseModelsItemZeroId", "AgentThinkModelOpenAiId"),
+]
+
+
+def test_renamed_think_model_type_aliases_resolve() -> None:
+    # 2026-12-08 regen replaced the positional AgentThinkModelsV1ResponseModelsItem*
+    # names with provider-named AgentThinkModel* types. The old names stay importable.
+    import importlib
+
+    import deepgram
+    import deepgram.types as types_pkg
+
+    for old, new in _THINK_MODEL_TYPE_ALIASES:
+        assert getattr(types_pkg, old) is getattr(types_pkg, new), old
+        assert getattr(deepgram, old) is getattr(types_pkg, new), old
+        module = importlib.import_module(
+            "deepgram.types." + "agent_think_models_v1response_models_" + _snake_suffix(old)
+        )
+        assert getattr(module, old) is getattr(types_pkg, new), old
+
+
+def test_renamed_think_model_request_aliases_resolve() -> None:
+    import deepgram
+    import deepgram.requests as requests_pkg
+
+    for old, new in _THINK_MODEL_TYPE_ALIASES:
+        if old.endswith("Id") and old != "AgentThinkModelsV1ResponseModelsItemId":
+            continue  # *Id literal unions have no Params twin
+        assert getattr(requests_pkg, old + "Params") is getattr(requests_pkg, new + "Params"), old
+        assert getattr(deepgram, old + "Params") is getattr(requests_pkg, new + "Params"), old
+
+
+def _snake_suffix(old: str) -> str:
+    suffix = old.removeprefix("AgentThinkModelsV1ResponseModels")
+    out = ""
+    for ch in suffix:
+        out += ("_" + ch.lower()) if ch.isupper() else ch
+    return out.lstrip("_")
