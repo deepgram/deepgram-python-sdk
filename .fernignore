@@ -313,6 +313,7 @@ tests/custom/test_logging_and_retry_branches.py
 tests/custom/test_model_dict_compat.py
 tests/custom/test_query_encoder.py
 tests/custom/test_regen_response_fields.py
+tests/custom/test_regen_think_models.py
 tests/custom/test_secure_logging.py
 tests/custom/test_self_hosted_no_auth.py
 tests/custom/test_socket_client_shims.py
