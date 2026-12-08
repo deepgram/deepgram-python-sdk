@@ -257,3 +257,17 @@ assert_type(listen_v1_binary_response, ListenV1SocketClientResponse)
 assert_type(listen_v2_binary_response, V2SocketClientResponse)
 assert_type(speak_v1_socket_response, SpeakV1SocketClientResponse)
 assert_type(speak_v2_socket_response, SpeakV2SocketClientResponse)
+
+# Legacy think-model request names alias the discriminated-union members, so a legacy-typed
+# dict still carries the required `provider` literal.
+from deepgram import (  # noqa: E402
+    AgentThinkModelsV1ResponseModelsItem_OpenAiParams,
+    AgentThinkModelsV1ResponseModelsItemZeroParams,
+)
+
+legacy_think_model: AgentThinkModelsV1ResponseModelsItemZeroParams = {
+    "provider": "open_ai",
+    "id": "gpt-4o-mini",
+    "name": "GPT-4o mini",
+}
+assert_type(legacy_think_model, AgentThinkModelsV1ResponseModelsItem_OpenAiParams)

@@ -463,8 +463,6 @@ def __dir__():
 
 __all__ = [
     "AgentConfigurationV1Params",
-    "AgentThinkModelsV1ResponseModelsItemIdParams",
-    "AgentThinkModelsV1ResponseModelsItemOneParams",
     "AgentThinkModelAnthropicParams",
     "AgentThinkModelAwsBedrockParams",
     "AgentThinkModelDeepgramParams",
@@ -472,6 +470,8 @@ __all__ = [
     "AgentThinkModelGroqParams",
     "AgentThinkModelNvidiaParams",
     "AgentThinkModelOpenAiParams",
+    "AgentThinkModelsV1ResponseModelsItemIdParams",
+    "AgentThinkModelsV1ResponseModelsItemOneParams",
     "AgentThinkModelsV1ResponseModelsItemParams",
     "AgentThinkModelsV1ResponseModelsItemThreeParams",
     "AgentThinkModelsV1ResponseModelsItemTwoParams",

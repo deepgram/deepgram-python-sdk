@@ -34,4 +34,23 @@ for m in resp.models:
         "nvidia": "Nvidia",
         "deepgram": "Deepgram",
     }.get(m.provider, "?"), f"unexpected variant for provider {m.provider}: {type(m).__name__}"
+# Legacy positional names must still match live items (isinstance) and expose .provider.
+from deepgram import (
+    AgentThinkModelsV1ResponseModelsItemId,
+    AgentThinkModelsV1ResponseModelsItemOne,
+    AgentThinkModelsV1ResponseModelsItemThree,
+    AgentThinkModelsV1ResponseModelsItemTwo,
+    AgentThinkModelsV1ResponseModelsItemZero,
+)
+
+legacy = {
+    "open_ai": AgentThinkModelsV1ResponseModelsItemZero,
+    "anthropic": AgentThinkModelsV1ResponseModelsItemOne,
+    "google": AgentThinkModelsV1ResponseModelsItemTwo,
+    "groq": AgentThinkModelsV1ResponseModelsItemThree,
+    "aws_bedrock": AgentThinkModelsV1ResponseModelsItemId,
+}
+for m in resp.models:
+    if m.provider in legacy:
+        assert isinstance(m, legacy[m.provider]), f"legacy alias does not match live {m.provider} item"
 print("OK providers:", providers)

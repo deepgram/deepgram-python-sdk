@@ -204,7 +204,9 @@ def test_renamed_settings_context_type_aliases_resolve() -> None:
     )
 
     assert AgentV1SettingsAgentContextMessagesItem is AgentV1SettingsAgentContextContextMessagesItem
-    assert AgentV1SettingsAgentContextMessagesItemContentRole is AgentV1SettingsAgentContextContextMessagesItemContentRole
+    assert (
+        AgentV1SettingsAgentContextMessagesItemContentRole is AgentV1SettingsAgentContextContextMessagesItemContentRole
+    )
     assert (
         AgentV1SettingsAgentContextMessagesItemFunctionCallsFunctionCallsItem
         is AgentV1SettingsAgentContextContextMessagesItemFunctionCallsFunctionCallsItem
@@ -250,9 +252,7 @@ def test_legacy_settings_agent_wrapper_preserves_old_wire_shape() -> None:
         provider=ThinkSettingsV1Provider_OpenAi(type="open_ai", model="gpt-4o-mini"),
         prompt="Keep replies brief.",
     )
-    speak = SpeakSettingsV1(
-        provider=SpeakSettingsV1Provider_Deepgram(type="deepgram", model="aura-2-asteria-en")
-    )
+    speak = SpeakSettingsV1(provider=SpeakSettingsV1Provider_Deepgram(type="deepgram", model="aura-2-asteria-en"))
 
     legacy = AgentV1Settings(
         audio=audio,
@@ -406,44 +406,22 @@ def test_renamed_agent_history_subtype_aliases_resolve() -> None:
     assert AgentV1HistoryFunctionCallsFunctionCallsItemParams is FunctionCallHistoryMessageFunctionCallsItemParams
 
 
-_THINK_MODEL_TYPE_ALIASES = [
-    ("AgentThinkModelsV1ResponseModelsItemId", "AgentThinkModelAwsBedrock"),
-    ("AgentThinkModelsV1ResponseModelsItemOne", "AgentThinkModelAnthropic"),
+# Old positional names -> the discriminated-union member that real list results parse into.
+# Aliasing the standalone AgentThinkModel* classes instead would make `isinstance(item, Old)`
+# false for every parsed item and drop `.provider` (found in the PR #847 review).
+_THINK_MODEL_UNION_ALIASES = [
+    ("AgentThinkModelsV1ResponseModelsItemId", "AgentThinkModelsV1ResponseModelsItem_AwsBedrock", "aws_bedrock"),
+    ("AgentThinkModelsV1ResponseModelsItemOne", "AgentThinkModelsV1ResponseModelsItem_Anthropic", "anthropic"),
+    ("AgentThinkModelsV1ResponseModelsItemTwo", "AgentThinkModelsV1ResponseModelsItem_Google", "google"),
+    ("AgentThinkModelsV1ResponseModelsItemThree", "AgentThinkModelsV1ResponseModelsItem_Groq", "groq"),
+    ("AgentThinkModelsV1ResponseModelsItemZero", "AgentThinkModelsV1ResponseModelsItem_OpenAi", "open_ai"),
+]
+# The id literal unions keep pointing at the standalone Id types.
+_THINK_MODEL_ID_ALIASES = [
     ("AgentThinkModelsV1ResponseModelsItemOneId", "AgentThinkModelAnthropicId"),
-    ("AgentThinkModelsV1ResponseModelsItemTwo", "AgentThinkModelGoogle"),
     ("AgentThinkModelsV1ResponseModelsItemTwoId", "AgentThinkModelGoogleId"),
-    ("AgentThinkModelsV1ResponseModelsItemThree", "AgentThinkModelGroq"),
-    ("AgentThinkModelsV1ResponseModelsItemZero", "AgentThinkModelOpenAi"),
     ("AgentThinkModelsV1ResponseModelsItemZeroId", "AgentThinkModelOpenAiId"),
 ]
-
-
-def test_renamed_think_model_type_aliases_resolve() -> None:
-    # 2026-12-08 regen replaced the positional AgentThinkModelsV1ResponseModelsItem*
-    # names with provider-named AgentThinkModel* types. The old names stay importable.
-    import importlib
-
-    import deepgram
-    import deepgram.types as types_pkg
-
-    for old, new in _THINK_MODEL_TYPE_ALIASES:
-        assert getattr(types_pkg, old) is getattr(types_pkg, new), old
-        assert getattr(deepgram, old) is getattr(types_pkg, new), old
-        module = importlib.import_module(
-            "deepgram.types." + "agent_think_models_v1response_models_" + _snake_suffix(old)
-        )
-        assert getattr(module, old) is getattr(types_pkg, new), old
-
-
-def test_renamed_think_model_request_aliases_resolve() -> None:
-    import deepgram
-    import deepgram.requests as requests_pkg
-
-    for old, new in _THINK_MODEL_TYPE_ALIASES:
-        if old.endswith("Id") and old != "AgentThinkModelsV1ResponseModelsItemId":
-            continue  # *Id literal unions have no Params twin
-        assert getattr(requests_pkg, old + "Params") is getattr(requests_pkg, new + "Params"), old
-        assert getattr(deepgram, old + "Params") is getattr(requests_pkg, new + "Params"), old
 
 
 def _snake_suffix(old: str) -> str:
@@ -452,3 +430,48 @@ def _snake_suffix(old: str) -> str:
     for ch in suffix:
         out += ("_" + ch.lower()) if ch.isupper() else ch
     return out.lstrip("_")
+
+
+def test_renamed_think_model_type_aliases_resolve() -> None:
+    # 2026-12-08 regen replaced the positional AgentThinkModelsV1ResponseModelsItem* names.
+    # The old names stay importable from the package, root and their own modules.
+    import importlib
+
+    import deepgram
+    import deepgram.types as types_pkg
+
+    for old, new, _provider in _THINK_MODEL_UNION_ALIASES:
+        target = getattr(types_pkg, new)
+        assert getattr(types_pkg, old) is target, old
+        assert getattr(deepgram, old) is target, old
+        module = importlib.import_module("deepgram.types.agent_think_models_v1response_models_" + _snake_suffix(old))
+        assert getattr(module, old) is target, old
+    for old, new in _THINK_MODEL_ID_ALIASES:
+        assert getattr(types_pkg, old) is getattr(types_pkg, new), old
+        assert getattr(deepgram, old) is getattr(types_pkg, new), old
+
+
+def test_renamed_think_model_request_aliases_resolve() -> None:
+    import deepgram
+    import deepgram.requests as requests_pkg
+
+    for old, new, _provider in _THINK_MODEL_UNION_ALIASES:
+        target = getattr(requests_pkg, new + "Params")
+        assert getattr(requests_pkg, old + "Params") is target, old
+        assert getattr(deepgram, old + "Params") is target, old
+
+
+def test_legacy_think_model_names_still_match_parsed_list_items() -> None:
+    # Real list results parse into union members. Code written against 7.22.0 that filters
+    # with isinstance(item, AgentThinkModelsV1ResponseModelsItemOne) and reads .provider
+    # must keep working.
+    import deepgram.types as types_pkg
+    from deepgram.core.unchecked_base_model import construct_type
+
+    for old, _new, provider in _THINK_MODEL_UNION_ALIASES:
+        item = construct_type(
+            type_=types_pkg.AgentThinkModelsV1ResponseModelsItem,  # type: ignore[arg-type]
+            object_={"provider": provider, "id": "m", "name": "M"},
+        )
+        assert isinstance(item, getattr(types_pkg, old)), old
+        assert item.provider == provider  # type: ignore[union-attr]
