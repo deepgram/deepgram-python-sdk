@@ -24,24 +24,21 @@ load_dotenv()
 print("Environment variables loaded")
 
 # Legacy alias imports — what user code on 7.0.0 looked like.
-from deepgram import CreateKeyV1RequestOne
+# Canonical (current) names — used as the RHS of identity assertions.
+from deepgram import CreateKeyV1Request, CreateKeyV1RequestOne, DeepgramClient
 from deepgram.agent.v1.types import (
     AgentV1HistoryContent,
     AgentV1HistoryFunctionCalls,
     AgentV1SettingsAgentContextMessagesItemContent,
     AgentV1SettingsAgentContextMessagesItemFunctionCalls,
-)
-from deepgram.requests import CreateKeyV1RequestOneParams
-from deepgram.types import CreateKeyV1RequestOne as CreateKeyV1RequestOneType
-
-# Canonical (current) names — used as the RHS of identity assertions.
-from deepgram import CreateKeyV1Request, DeepgramClient
-from deepgram.agent.v1.types import (
     ConversationHistoryMessage,
     FunctionCallHistoryMessage,
 )
-from deepgram.requests import CreateKeyV1RequestParams  # noqa: F401  (imported for parity)
-
+from deepgram.requests import (
+    CreateKeyV1RequestOneParams,
+    CreateKeyV1RequestParams,  # noqa: F401  (imported for parity)
+)
+from deepgram.types import CreateKeyV1RequestOne as CreateKeyV1RequestOneType
 
 print("\n[1/4] Identity: legacy aliases resolve to the same class object as the canonical names")
 assert CreateKeyV1RequestOne is CreateKeyV1Request

@@ -6,6 +6,8 @@ print("Starting async speak v1 connect example script")
 load_dotenv()
 print("Environment variables loaded")
 
+from typing import Union
+
 from deepgram import AsyncDeepgramClient
 from deepgram.core.events import EventType
 from deepgram.speak.v1.types import (
@@ -14,7 +16,6 @@ from deepgram.speak.v1.types import (
     SpeakV1Metadata,
     SpeakV1Warning,
 )
-from typing import Union
 
 SpeakV1SocketClientResponse = Union[str, SpeakV1Metadata, SpeakV1Flushed, SpeakV1Cleared, SpeakV1Warning]
 

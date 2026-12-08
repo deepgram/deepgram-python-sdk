@@ -8,6 +8,8 @@ print("Starting listen v1 connect example script")
 load_dotenv()
 print("Environment variables loaded")
 
+from typing import Union
+
 from deepgram import DeepgramClient
 from deepgram.core.events import EventType
 from deepgram.listen.v1.types import (
@@ -16,7 +18,6 @@ from deepgram.listen.v1.types import (
     ListenV1SpeechStarted,
     ListenV1UtteranceEnd,
 )
-from typing import Union
 
 ListenV1SocketClientResponse = Union[ListenV1Results, ListenV1Metadata, ListenV1UtteranceEnd, ListenV1SpeechStarted]
 
