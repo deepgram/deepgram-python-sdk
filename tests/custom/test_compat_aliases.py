@@ -1,3 +1,5 @@
+import pytest
+
 from deepgram import CreateKeyV1Request as RootCreateKeyV1Request
 from deepgram import CreateKeyV1RequestOne
 from deepgram.agent import AgentV1HistoryContent as AgentHistoryContentFromAgent
@@ -487,3 +489,41 @@ def test_legacy_think_model_names_importable_from_generated_union_modules() -> N
     for old, new, _provider in _THINK_MODEL_UNION_ALIASES:
         assert getattr(types_item, old) is getattr(types_item, new), old
         assert getattr(requests_item, old + "Params") is getattr(requests_item, new + "Params"), old
+
+
+_LEGACY_AGENT_INPUT_ENCODINGS = [
+    "linear16",
+    "linear32",
+    "flac",
+    "alaw",
+    "mulaw",
+    "amr-nb",
+    "amr-wb",
+    "opus",
+    "ogg-opus",
+    "speex",
+    "g729",
+]
+
+
+def test_agent_input_encoding_literal_list_is_not_narrowed() -> None:
+    # The 2026-12-08 regen dropped seven values from the Literal. The frozen file restores them
+    # so the public type does not narrow. Fails if a regen overwrites the file again.
+    import typing
+
+    from deepgram.agent.v1.types import AgentV1SettingsAudioInputEncoding
+
+    literal = next(
+        a for a in typing.get_args(AgentV1SettingsAudioInputEncoding) if typing.get_origin(a) is typing.Literal
+    )
+    assert set(typing.get_args(literal)) == set(_LEGACY_AGENT_INPUT_ENCODINGS)
+    assert typing.Any in typing.get_args(AgentV1SettingsAudioInputEncoding)  # still open to any string
+
+
+@pytest.mark.parametrize("encoding", _LEGACY_AGENT_INPUT_ENCODINGS + ["some-future-encoding"])
+def test_agent_settings_audio_input_accepts_legacy_and_unknown_encodings(encoding: str) -> None:
+    from deepgram.agent.v1.types import AgentV1SettingsAudioInput
+
+    model = AgentV1SettingsAudioInput(encoding=encoding, sample_rate=16000)
+    assert model.encoding == encoding
+    assert model.dict()["encoding"] == encoding

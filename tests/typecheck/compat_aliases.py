@@ -271,3 +271,9 @@ legacy_think_model: AgentThinkModelsV1ResponseModelsItemZeroParams = {
     "name": "GPT-4o mini",
 }
 assert_type(legacy_think_model, AgentThinkModelsV1ResponseModelsItem_OpenAiParams)
+
+
+from deepgram.agent.v1.requests import AgentV1SettingsAudioInputParams  # noqa: E402
+
+legacy_encoding_settings: AgentV1SettingsAudioInputParams = {"encoding": "opus", "sample_rate": 16000}
+assert_type(legacy_encoding_settings, AgentV1SettingsAudioInputParams)
