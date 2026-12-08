@@ -5,26 +5,22 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.unchecked_base_model import UncheckedBaseModel
+from .agent_think_model_deepgram_id import AgentThinkModelDeepgramId
 
 
-class AgentThinkModelsV1ResponseModelsItemThree(UncheckedBaseModel):
+class AgentThinkModelDeepgram(UncheckedBaseModel):
     """
-    Groq models
+    Deepgram models (Early Access)
     """
 
-    id: typing.Literal["openai/gpt-oss-20b"] = pydantic.Field(default="openai/gpt-oss-20b")
+    id: AgentThinkModelDeepgramId = pydantic.Field()
     """
-    The unique identifier of the Groq model
+    The unique identifier of the Deepgram model
     """
 
     name: str = pydantic.Field()
     """
     The display name of the model
-    """
-
-    provider: typing.Literal["groq"] = pydantic.Field(default="groq")
-    """
-    The provider of the model
     """
 
     if IS_PYDANTIC_V2:

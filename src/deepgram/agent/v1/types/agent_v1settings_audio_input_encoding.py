@@ -2,9 +2,4 @@
 
 import typing
 
-AgentV1SettingsAudioInputEncoding = typing.Union[
-    typing.Literal[
-        "linear16", "linear32", "flac", "alaw", "mulaw", "amr-nb", "amr-wb", "opus", "ogg-opus", "speex", "g729"
-    ],
-    typing.Any,
-]
+AgentV1SettingsAudioInputEncoding = typing.Union[typing.Literal["linear16", "linear32", "alaw", "mulaw"], typing.Any]

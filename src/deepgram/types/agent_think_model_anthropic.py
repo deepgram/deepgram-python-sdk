@@ -5,26 +5,22 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.unchecked_base_model import UncheckedBaseModel
+from .agent_think_model_anthropic_id import AgentThinkModelAnthropicId
 
 
-class AgentThinkModelsV1ResponseModelsItemId(UncheckedBaseModel):
+class AgentThinkModelAnthropic(UncheckedBaseModel):
     """
-    AWS Bedrock models (custom models accepted)
+    Anthropic models
     """
 
-    id: str = pydantic.Field()
+    id: AgentThinkModelAnthropicId = pydantic.Field()
     """
-    The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)
+    The unique identifier of the Anthropic model
     """
 
     name: str = pydantic.Field()
     """
     The display name of the model
-    """
-
-    provider: typing.Literal["aws_bedrock"] = pydantic.Field(default="aws_bedrock")
-    """
-    The provider of the model
     """
 
     if IS_PYDANTIC_V2:

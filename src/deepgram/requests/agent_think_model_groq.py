@@ -5,7 +5,7 @@ import typing
 import typing_extensions
 
 
-class AgentThinkModelsV1ResponseModelsItemThreeParams(typing_extensions.TypedDict):
+class AgentThinkModelGroqParams(typing_extensions.TypedDict):
     """
     Groq models
     """
@@ -18,9 +18,4 @@ class AgentThinkModelsV1ResponseModelsItemThreeParams(typing_extensions.TypedDic
     name: str
     """
     The display name of the model
-    """
-
-    provider: typing.Literal["groq"]
-    """
-    The provider of the model
     """

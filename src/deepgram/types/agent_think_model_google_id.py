@@ -2,6 +2,6 @@
 
 import typing
 
-AgentThinkModelsV1ResponseModelsItemTwoId = typing.Union[
+AgentThinkModelGoogleId = typing.Union[
     typing.Literal["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"], typing.Any
 ]

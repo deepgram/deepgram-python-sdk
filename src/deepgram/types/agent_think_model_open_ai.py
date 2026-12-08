@@ -5,15 +5,15 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.unchecked_base_model import UncheckedBaseModel
-from .agent_think_models_v1response_models_item_zero_id import AgentThinkModelsV1ResponseModelsItemZeroId
+from .agent_think_model_open_ai_id import AgentThinkModelOpenAiId
 
 
-class AgentThinkModelsV1ResponseModelsItemZero(UncheckedBaseModel):
+class AgentThinkModelOpenAi(UncheckedBaseModel):
     """
     OpenAI models
     """
 
-    id: AgentThinkModelsV1ResponseModelsItemZeroId = pydantic.Field()
+    id: AgentThinkModelOpenAiId = pydantic.Field()
     """
     The unique identifier of the OpenAI model
     """
@@ -21,11 +21,6 @@ class AgentThinkModelsV1ResponseModelsItemZero(UncheckedBaseModel):
     name: str = pydantic.Field()
     """
     The display name of the model
-    """
-
-    provider: typing.Literal["open_ai"] = pydantic.Field(default="open_ai")
-    """
-    The provider of the model
     """
 
     if IS_PYDANTIC_V2:

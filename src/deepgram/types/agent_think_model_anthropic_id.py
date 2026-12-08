@@ -2,6 +2,6 @@
 
 import typing
 
-AgentThinkModelsV1ResponseModelsItemOneId = typing.Union[
+AgentThinkModelAnthropicId = typing.Union[
     typing.Literal["claude-3-5-haiku-latest", "claude-sonnet-4-20250514"], typing.Any
 ]

@@ -5,27 +5,21 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.unchecked_base_model import UncheckedBaseModel
-from .agent_think_models_v1response_models_item_two_id import AgentThinkModelsV1ResponseModelsItemTwoId
 
 
-class AgentThinkModelsV1ResponseModelsItemTwo(UncheckedBaseModel):
+class AgentThinkModelNvidia(UncheckedBaseModel):
     """
-    Google models
+    NVIDIA models
     """
 
-    id: AgentThinkModelsV1ResponseModelsItemTwoId = pydantic.Field()
+    id: str = pydantic.Field()
     """
-    The unique identifier of the Google model
+    The unique identifier of the NVIDIA model, for example nvidia/nemotron-3.5-lightning-30b-a3b
     """
 
     name: str = pydantic.Field()
     """
     The display name of the model
-    """
-
-    provider: typing.Literal["google"] = pydantic.Field(default="google")
-    """
-    The provider of the model
     """
 
     if IS_PYDANTIC_V2:

@@ -7,13 +7,24 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .agent_configuration_v1 import AgentConfigurationV1Params
+    from .agent_think_model_anthropic import AgentThinkModelAnthropicParams
+    from .agent_think_model_aws_bedrock import AgentThinkModelAwsBedrockParams
+    from .agent_think_model_deepgram import AgentThinkModelDeepgramParams
+    from .agent_think_model_google import AgentThinkModelGoogleParams
+    from .agent_think_model_groq import AgentThinkModelGroqParams
+    from .agent_think_model_nvidia import AgentThinkModelNvidiaParams
+    from .agent_think_model_open_ai import AgentThinkModelOpenAiParams
     from .agent_think_models_v1response import AgentThinkModelsV1ResponseParams
-    from .agent_think_models_v1response_models_item import AgentThinkModelsV1ResponseModelsItemParams
-    from .agent_think_models_v1response_models_item_id import AgentThinkModelsV1ResponseModelsItemIdParams
-    from .agent_think_models_v1response_models_item_one import AgentThinkModelsV1ResponseModelsItemOneParams
-    from .agent_think_models_v1response_models_item_three import AgentThinkModelsV1ResponseModelsItemThreeParams
-    from .agent_think_models_v1response_models_item_two import AgentThinkModelsV1ResponseModelsItemTwoParams
-    from .agent_think_models_v1response_models_item_zero import AgentThinkModelsV1ResponseModelsItemZeroParams
+    from .agent_think_models_v1response_models_item import (
+        AgentThinkModelsV1ResponseModelsItemParams,
+        AgentThinkModelsV1ResponseModelsItem_AnthropicParams,
+        AgentThinkModelsV1ResponseModelsItem_AwsBedrockParams,
+        AgentThinkModelsV1ResponseModelsItem_DeepgramParams,
+        AgentThinkModelsV1ResponseModelsItem_GoogleParams,
+        AgentThinkModelsV1ResponseModelsItem_GroqParams,
+        AgentThinkModelsV1ResponseModelsItem_NvidiaParams,
+        AgentThinkModelsV1ResponseModelsItem_OpenAiParams,
+    )
     from .agent_variable_v1 import AgentVariableV1Params
     from .anthropic import AnthropicParams
     from .aws_bedrock_think_provider import AwsBedrockThinkProviderParams
@@ -27,7 +38,6 @@ if typing.TYPE_CHECKING:
     from .cartesia import CartesiaParams
     from .cartesia_voice import CartesiaVoiceParams
     from .create_agent_configuration_v1response import CreateAgentConfigurationV1ResponseParams
-    from .create_key_v1request import CreateKeyV1RequestParams
     from .create_key_v1response import CreateKeyV1ResponseParams
     from .create_project_distribution_credentials_v1response import CreateProjectDistributionCredentialsV1ResponseParams
     from .create_project_distribution_credentials_v1response_distribution_credentials import (
@@ -219,12 +229,21 @@ if typing.TYPE_CHECKING:
     from .usage_v1response_resolution import UsageV1ResponseResolutionParams
 _dynamic_imports: typing.Dict[str, str] = {
     "AgentConfigurationV1Params": ".agent_configuration_v1",
-    "AgentThinkModelsV1ResponseModelsItemIdParams": ".agent_think_models_v1response_models_item_id",
-    "AgentThinkModelsV1ResponseModelsItemOneParams": ".agent_think_models_v1response_models_item_one",
+    "AgentThinkModelAnthropicParams": ".agent_think_model_anthropic",
+    "AgentThinkModelAwsBedrockParams": ".agent_think_model_aws_bedrock",
+    "AgentThinkModelDeepgramParams": ".agent_think_model_deepgram",
+    "AgentThinkModelGoogleParams": ".agent_think_model_google",
+    "AgentThinkModelGroqParams": ".agent_think_model_groq",
+    "AgentThinkModelNvidiaParams": ".agent_think_model_nvidia",
+    "AgentThinkModelOpenAiParams": ".agent_think_model_open_ai",
     "AgentThinkModelsV1ResponseModelsItemParams": ".agent_think_models_v1response_models_item",
-    "AgentThinkModelsV1ResponseModelsItemThreeParams": ".agent_think_models_v1response_models_item_three",
-    "AgentThinkModelsV1ResponseModelsItemTwoParams": ".agent_think_models_v1response_models_item_two",
-    "AgentThinkModelsV1ResponseModelsItemZeroParams": ".agent_think_models_v1response_models_item_zero",
+    "AgentThinkModelsV1ResponseModelsItem_AnthropicParams": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_AwsBedrockParams": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_DeepgramParams": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_GoogleParams": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_GroqParams": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_NvidiaParams": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_OpenAiParams": ".agent_think_models_v1response_models_item",
     "AgentThinkModelsV1ResponseParams": ".agent_think_models_v1response",
     "AgentVariableV1Params": ".agent_variable_v1",
     "AnthropicParams": ".anthropic",
@@ -239,7 +258,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CartesiaParams": ".cartesia",
     "CartesiaVoiceParams": ".cartesia_voice",
     "CreateAgentConfigurationV1ResponseParams": ".create_agent_configuration_v1response",
-    "CreateKeyV1RequestParams": ".create_key_v1request",
     "CreateKeyV1ResponseParams": ".create_key_v1response",
     "CreateProjectDistributionCredentialsV1ResponseDistributionCredentialsParams": ".create_project_distribution_credentials_v1response_distribution_credentials",
     "CreateProjectDistributionCredentialsV1ResponseMemberParams": ".create_project_distribution_credentials_v1response_member",
@@ -393,22 +411,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UsageV1ResponseResolutionParams": ".usage_v1response_resolution",
 }
 
-_dynamic_imports.update(
-    {
-        "SharedIntentsResultsParams": ".shared_intents_results",
-        "SharedIntentsResultsIntentsParams": ".shared_intents_results_intents",
-        "SharedIntentsResultsIntentsSegmentsItemParams": ".shared_intents_results_intents_segments_item",
-        "SharedIntentsResultsIntentsSegmentsItemIntentsItemParams": ".shared_intents_results_intents_segments_item_intents_item",
-        "SharedTopicsResultsParams": ".shared_topics_results",
-        "SharedTopicsResultsTopicsParams": ".shared_topics_results_topics",
-        "SharedTopicsResultsTopicsSegmentsItemParams": ".shared_topics_results_topics_segments_item",
-        "SharedTopicsResultsTopicsSegmentsItemTopicsItemParams": ".shared_topics_results_topics_segments_item_topics_item",
-        "CartesiaSpeakProviderVoiceParams": ".cartesia_speak_provider_voice",
-        "CreateKeyV1RequestOneParams": ".create_key_v1request_one",
-        "DeepgramListenProviderV2LanguageHintParams": ".deepgram_listen_provider_v2language_hint",
-    }
-)
-
 
 def __getattr__(attr_name: str) -> typing.Any:
     module_name = _dynamic_imports.get(attr_name)
@@ -433,12 +435,21 @@ def __dir__():
 
 __all__ = [
     "AgentConfigurationV1Params",
-    "AgentThinkModelsV1ResponseModelsItemIdParams",
-    "AgentThinkModelsV1ResponseModelsItemOneParams",
+    "AgentThinkModelAnthropicParams",
+    "AgentThinkModelAwsBedrockParams",
+    "AgentThinkModelDeepgramParams",
+    "AgentThinkModelGoogleParams",
+    "AgentThinkModelGroqParams",
+    "AgentThinkModelNvidiaParams",
+    "AgentThinkModelOpenAiParams",
     "AgentThinkModelsV1ResponseModelsItemParams",
-    "AgentThinkModelsV1ResponseModelsItemThreeParams",
-    "AgentThinkModelsV1ResponseModelsItemTwoParams",
-    "AgentThinkModelsV1ResponseModelsItemZeroParams",
+    "AgentThinkModelsV1ResponseModelsItem_AnthropicParams",
+    "AgentThinkModelsV1ResponseModelsItem_AwsBedrockParams",
+    "AgentThinkModelsV1ResponseModelsItem_DeepgramParams",
+    "AgentThinkModelsV1ResponseModelsItem_GoogleParams",
+    "AgentThinkModelsV1ResponseModelsItem_GroqParams",
+    "AgentThinkModelsV1ResponseModelsItem_NvidiaParams",
+    "AgentThinkModelsV1ResponseModelsItem_OpenAiParams",
     "AgentThinkModelsV1ResponseParams",
     "AgentVariableV1Params",
     "AnthropicParams",
@@ -453,7 +464,6 @@ __all__ = [
     "CartesiaParams",
     "CartesiaVoiceParams",
     "CreateAgentConfigurationV1ResponseParams",
-    "CreateKeyV1RequestParams",
     "CreateKeyV1ResponseParams",
     "CreateProjectDistributionCredentialsV1ResponseDistributionCredentialsParams",
     "CreateProjectDistributionCredentialsV1ResponseMemberParams",
@@ -606,19 +616,3 @@ __all__ = [
     "UsageV1ResponseParams",
     "UsageV1ResponseResolutionParams",
 ]
-
-__all__.extend(
-    [
-        "SharedIntentsResultsParams",
-        "SharedIntentsResultsIntentsParams",
-        "SharedIntentsResultsIntentsSegmentsItemParams",
-        "SharedIntentsResultsIntentsSegmentsItemIntentsItemParams",
-        "SharedTopicsResultsParams",
-        "SharedTopicsResultsTopicsParams",
-        "SharedTopicsResultsTopicsSegmentsItemParams",
-        "SharedTopicsResultsTopicsSegmentsItemTopicsItemParams",
-        "CartesiaSpeakProviderVoiceParams",
-        "CreateKeyV1RequestOneParams",
-        "DeepgramListenProviderV2LanguageHintParams",
-    ]
-)

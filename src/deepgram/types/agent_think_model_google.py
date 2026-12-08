@@ -5,27 +5,22 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.unchecked_base_model import UncheckedBaseModel
-from .agent_think_models_v1response_models_item_one_id import AgentThinkModelsV1ResponseModelsItemOneId
+from .agent_think_model_google_id import AgentThinkModelGoogleId
 
 
-class AgentThinkModelsV1ResponseModelsItemOne(UncheckedBaseModel):
+class AgentThinkModelGoogle(UncheckedBaseModel):
     """
-    Anthropic models
+    Google models
     """
 
-    id: AgentThinkModelsV1ResponseModelsItemOneId = pydantic.Field()
+    id: AgentThinkModelGoogleId = pydantic.Field()
     """
-    The unique identifier of the Anthropic model
+    The unique identifier of the Google model
     """
 
     name: str = pydantic.Field()
     """
     The display name of the model
-    """
-
-    provider: typing.Literal["anthropic"] = pydantic.Field(default="anthropic")
-    """
-    The provider of the model
     """
 
     if IS_PYDANTIC_V2:
