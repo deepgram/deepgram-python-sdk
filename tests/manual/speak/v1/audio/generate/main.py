@@ -1,4 +1,3 @@
-
 from dotenv import load_dotenv
 
 print("Starting speak v1 audio generate example script")
