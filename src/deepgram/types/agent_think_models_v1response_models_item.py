@@ -119,16 +119,19 @@ class AgentThinkModelsV1ResponseModelsItem_Deepgram(UncheckedBaseModel):
             extra = pydantic.Extra.allow
 
 
-AgentThinkModelsV1ResponseModelsItem = typing_extensions.Annotated[
-    typing.Union[
-        AgentThinkModelsV1ResponseModelsItem_OpenAi,
-        AgentThinkModelsV1ResponseModelsItem_Anthropic,
-        AgentThinkModelsV1ResponseModelsItem_Google,
-        AgentThinkModelsV1ResponseModelsItem_Groq,
-        AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
-        AgentThinkModelsV1ResponseModelsItem_Nvidia,
-        AgentThinkModelsV1ResponseModelsItem_Deepgram,
-    ],
+# Hand-maintained: the public name stays a plain Union so isinstance() keeps working as on 7.22.0.
+AgentThinkModelsV1ResponseModelsItem = typing.Union[
+    AgentThinkModelsV1ResponseModelsItem_OpenAi,
+    AgentThinkModelsV1ResponseModelsItem_Anthropic,
+    AgentThinkModelsV1ResponseModelsItem_Google,
+    AgentThinkModelsV1ResponseModelsItem_Groq,
+    AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
+    AgentThinkModelsV1ResponseModelsItem_Nvidia,
+    AgentThinkModelsV1ResponseModelsItem_Deepgram,
+]
+# Discriminated form used for parsing the list response.
+_AgentThinkModelsV1ResponseModelsItemDiscriminated = typing_extensions.Annotated[
+    AgentThinkModelsV1ResponseModelsItem,
     UnionMetadata(discriminant="provider"),
 ]
 

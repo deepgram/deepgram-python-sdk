@@ -187,6 +187,13 @@ src/deepgram/types/agent_think_models_v1response_models_item_zero_id.py
 src/deepgram/types/agent_think_models_v1response_models_item.py
 src/deepgram/requests/agent_think_models_v1response_models_item.py
 
+# Think models list response: the 2026-12-08 regen made the public AgentThinkModelsV1ResponseModelsItem
+# an Annotated discriminated union, which breaks isinstance(). The public name is kept a plain Union in
+# agent_think_models_v1response_models_item.py (frozen above), and this file parses the list through
+# the private _AgentThinkModelsV1ResponseModelsItemDiscriminated alias instead. Re-apply after each regen.
+# [temporarily frozen -- manual patch described above]
+src/deepgram/types/agent_think_models_v1response.py
+
 # Agent audio input encoding list: the 2026-12-08 regen narrowed it from 11 literals to 4
 # (dropping flac, amr-nb, amr-wb, opus, ogg-opus, speex, g729). The full list is kept so the
 # public type does not narrow in a minor release. Regression coverage in

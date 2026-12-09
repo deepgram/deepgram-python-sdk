@@ -472,11 +472,31 @@ def test_legacy_think_model_names_still_match_parsed_list_items() -> None:
 
     for old, _new, provider in _THINK_MODEL_UNION_ALIASES:
         item = construct_type(
-            type_=types_pkg.AgentThinkModelsV1ResponseModelsItem,  # type: ignore[arg-type]
+            type_=types_pkg.agent_think_models_v1response_models_item._AgentThinkModelsV1ResponseModelsItemDiscriminated,  # type: ignore[arg-type]
             object_={"provider": provider, "id": "m", "name": "M"},
         )
         assert isinstance(item, getattr(types_pkg, old)), old
         assert item.provider == provider  # type: ignore[union-attr]
+
+
+def test_public_think_model_union_supports_isinstance_on_parsed_list() -> None:
+    # 7.22.0 exported AgentThinkModelsV1ResponseModelsItem as a plain typing.Union, so
+    # isinstance(item, AgentThinkModelsV1ResponseModelsItem) worked. The regen made it an
+    # Annotated discriminated union, which raises TypeError in isinstance. The public name
+    # stays a plain Union; the discriminated form is private and used only for parsing.
+    import deepgram
+    from deepgram.core.unchecked_base_model import construct_type
+    from deepgram.types import AgentThinkModelsV1Response
+
+    providers = ["open_ai", "anthropic", "google", "groq", "aws_bedrock", "nvidia", "deepgram"]
+    response = construct_type(
+        type_=AgentThinkModelsV1Response,
+        object_={"models": [{"provider": p, "id": "m", "name": "M"} for p in providers]},
+    )
+    assert len(response.models) == len(providers)  # type: ignore[union-attr]
+    for item, provider in zip(response.models, providers):  # type: ignore[union-attr]
+        assert isinstance(item, deepgram.AgentThinkModelsV1ResponseModelsItem), provider
+        assert item.provider == provider
 
 
 def test_legacy_think_model_names_importable_from_generated_union_modules() -> None:
