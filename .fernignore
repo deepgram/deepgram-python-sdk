@@ -194,7 +194,8 @@ src/deepgram/requests/agent_think_models_v1response_models_item.py
 # [temporarily frozen -- manual patch described above]
 src/deepgram/types/agent_think_models_v1response.py
 
-# Agent audio input encoding list: the 2026-12-08 regen narrowed it from 11 literals to 4
+# Agent audio input encoding list: the 2026-12-08 regen, generated from the unmerged deepgram-docs
+# #1429 branch (bfaf6bbe), narrowed it from 11 literals to 4
 # (dropping flac, amr-nb, amr-wb, opus, ogg-opus, speex, g729). The full list is kept so the
 # public type does not narrow in a minor release. Regression coverage in
 # tests/custom/test_compat_aliases.py. Unfreeze when a future major drops them.
