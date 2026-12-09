@@ -13,3 +13,10 @@ AgentV1SettingsAudioInputEncoding = typing.Union[
     ],
     typing.Any,
 ]
+"""Agent audio input encoding.
+
+Supported by the Agent API: ``linear16``, ``linear32``, ``alaw``, ``mulaw``.
+
+Deprecated: ``flac``, ``amr-nb``, ``amr-wb``, ``opus``, ``ogg-opus``, ``speex`` and ``g729``. The Agent
+API rejects them, and they will be removed in the next major release.
+"""
