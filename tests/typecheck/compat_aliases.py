@@ -317,3 +317,22 @@ def _think_model_provider(item: AgentThinkModelsV1ResponseModelsItem) -> str:
 
 def _use_think_models_response(resp: AgentThinkModelsV1Response) -> int:
     return _count_think_models(resp.models)
+
+
+# The request-side mirror must also stay at the five 7.22.0 providers, so an exhaustive check on
+# p["provider"] written against 7.22.0 still narrows to Never.
+from deepgram import AgentThinkModelsV1ResponseModelsItemParams  # noqa: E402
+
+
+def _think_model_params_provider(p: AgentThinkModelsV1ResponseModelsItemParams) -> str:
+    if p["provider"] == "open_ai":
+        return "open_ai"
+    if p["provider"] == "anthropic":
+        return "anthropic"
+    if p["provider"] == "google":
+        return "google"
+    if p["provider"] == "groq":
+        return "groq"
+    if p["provider"] == "aws_bedrock":
+        return "aws_bedrock"
+    assert_never(p)
