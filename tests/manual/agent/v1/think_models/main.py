@@ -1,7 +1,7 @@
 """Live check: GET /v1/agent/settings/think/models parses into the discriminated union.
 
-Guards the 2026-12-08 reshape (provider-named AgentThinkModel* types, NVIDIA/Deepgram providers)
-and the legacy AgentThinkModelsV1ResponseModelsItem* aliases. Needs DEEPGRAM_API_KEY.
+Guards the 2026-12-08 reshape (provider-named AgentThinkModel* types; NVIDIA/Deepgram entries stay
+plain dicts as on 7.22.0) and the legacy AgentThinkModelsV1ResponseModelsItem* aliases. Needs DEEPGRAM_API_KEY.
 Run: python tests/manual/agent/v1/think_models/main.py
 """
 
@@ -20,20 +20,26 @@ if not os.getenv("DEEPGRAM_API_KEY"):
 
 resp = DeepgramClient().agent.v1.settings.think.models.list()
 assert resp.models, "empty models list"
+# On 7.22.0 nvidia and deepgram entries came back as plain dicts; the list keeps them as dicts
+# until a major release. Every other provider parses into its union member.
+STAYS_DICT = {"nvidia", "deepgram"}
 providers = {}
 for m in resp.models:
-    assert m.id and m.name, m
-    providers.setdefault(m.provider, 0)
-    providers[m.provider] += 1
-    assert type(m).__name__ == "AgentThinkModelsV1ResponseModelsItem_" + {
-        "open_ai": "OpenAi",
-        "anthropic": "Anthropic",
-        "google": "Google",
-        "groq": "Groq",
-        "aws_bedrock": "AwsBedrock",
-        "nvidia": "Nvidia",
-        "deepgram": "Deepgram",
-    }.get(m.provider, "?"), f"unexpected variant for provider {m.provider}: {type(m).__name__}"
+    if isinstance(m, dict):
+        assert m.get("provider") in STAYS_DICT, f"unexpected dict item: {m}"
+        assert m["id"] and m["name"], m
+        provider = m["provider"]
+    else:
+        assert m.id and m.name, m
+        provider = m.provider
+        assert type(m).__name__ == "AgentThinkModelsV1ResponseModelsItem_" + {
+            "open_ai": "OpenAi",
+            "anthropic": "Anthropic",
+            "google": "Google",
+            "groq": "Groq",
+            "aws_bedrock": "AwsBedrock",
+        }.get(provider, "?"), f"unexpected variant for provider {provider}: {type(m).__name__}"
+    providers[provider] = providers.get(provider, 0) + 1
 # Legacy positional names must still match live items (isinstance) and expose .provider.
 from deepgram import (
     AgentThinkModelsV1ResponseModelsItemId,
@@ -51,6 +57,6 @@ legacy = {
     "aws_bedrock": AgentThinkModelsV1ResponseModelsItemId,
 }
 for m in resp.models:
-    if m.provider in legacy:
+    if not isinstance(m, dict) and m.provider in legacy:
         assert isinstance(m, legacy[m.provider]), f"legacy alias does not match live {m.provider} item"
 print("OK providers:", providers)
