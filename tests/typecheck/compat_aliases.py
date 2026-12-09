@@ -277,3 +277,43 @@ from deepgram.agent.v1.requests import AgentV1SettingsAudioInputParams  # noqa: 
 
 legacy_encoding_settings: AgentV1SettingsAudioInputParams = {"encoding": "opus", "sample_rate": 16000}
 assert_type(legacy_encoding_settings, AgentV1SettingsAudioInputParams)
+
+
+# Think-models list typing must match 7.22.0. The public union and the list field cover the same
+# five providers, so passing `resp.models` to code annotated with the public union type-checks
+# (List is invariant), and an exhaustive check over those five providers still narrows to Never.
+from typing import List  # noqa: E402
+
+from typing_extensions import assert_never  # noqa: E402
+
+from deepgram import (  # noqa: E402
+    AgentThinkModelsV1Response,
+    AgentThinkModelsV1ResponseModelsItem,
+    AgentThinkModelsV1ResponseModelsItem_Anthropic,
+    AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
+    AgentThinkModelsV1ResponseModelsItem_Google,
+    AgentThinkModelsV1ResponseModelsItem_Groq,
+    AgentThinkModelsV1ResponseModelsItem_OpenAi,
+)
+
+
+def _count_think_models(models: List[AgentThinkModelsV1ResponseModelsItem]) -> int:
+    return len(models)
+
+
+def _think_model_provider(item: AgentThinkModelsV1ResponseModelsItem) -> str:
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_OpenAi):
+        return item.provider
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_Anthropic):
+        return item.provider
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_Google):
+        return item.provider
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_Groq):
+        return item.provider
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_AwsBedrock):
+        return item.provider
+    assert_never(item)
+
+
+def _use_think_models_response(resp: AgentThinkModelsV1Response) -> int:
+    return _count_think_models(resp.models)

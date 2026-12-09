@@ -183,7 +183,8 @@ src/deepgram/types/agent_think_models_v1response_models_item_zero_id.py
 # Generated think-model union modules carrying hand-added aliases for the pre-2026-12-08
 # positional names (so direct imports from these modules keep working). Re-add the alias lines
 # after each regen. The types file also keeps the public AgentThinkModelsV1ResponseModelsItem a plain
-# typing.Union (the generator emits an Annotated union, which breaks isinstance()) and defines the
+# typing.Union of the five 7.22.0 providers (the generator emits an Annotated seven-provider union,
+# which breaks isinstance() and, through List invariance, typing of resp.models) and defines the
 # private _AgentThinkModelsV1ResponseModelsItemDiscriminated alias (five 7.22.0 providers only) that
 # agent_think_models_v1response.py parses through. Re-apply both after each regen.
 # [temporarily frozen -- manual patch described above]
@@ -203,7 +204,8 @@ src/deepgram/types/agent_think_models_v1response.py
 # Agent audio input encoding list: the 2026-12-08 regen, generated from the unmerged deepgram-docs
 # #1429 branch (bfaf6bbe), narrowed it from 11 literals to 4
 # (dropping flac, amr-nb, amr-wb, opus, ogg-opus, speex, g729). The full list is kept so the
-# public type does not narrow in a minor release. Regression coverage in
+# public type does not narrow in a minor release. A docstring after the type marks the seven
+# deprecated (shown on IDE hover, like JS @deprecated); keep it when re-applying. Regression coverage in
 # tests/custom/test_compat_aliases.py. Unfreeze when a future major drops them.
 # [temporarily frozen -- manual patch described above]
 src/deepgram/agent/v1/types/agent_v1settings_audio_input_encoding.py

@@ -119,28 +119,23 @@ class AgentThinkModelsV1ResponseModelsItem_Deepgram(UncheckedBaseModel):
             extra = pydantic.Extra.allow
 
 
-# Hand-maintained: the public name stays a plain Union so isinstance() keeps working as on 7.22.0.
+# Hand-maintained: the public name stays a plain Union of the five providers 7.22.0 typed, so
+# isinstance() keeps working and code annotated with this name still type-checks against the list
+# field (List is invariant, so it must match the parsing alias below). The _Nvidia and _Deepgram
+# classes stay exported; add them here and to the alias in the next major.
 AgentThinkModelsV1ResponseModelsItem = typing.Union[
     AgentThinkModelsV1ResponseModelsItem_OpenAi,
     AgentThinkModelsV1ResponseModelsItem_Anthropic,
     AgentThinkModelsV1ResponseModelsItem_Google,
     AgentThinkModelsV1ResponseModelsItem_Groq,
     AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
-    AgentThinkModelsV1ResponseModelsItem_Nvidia,
-    AgentThinkModelsV1ResponseModelsItem_Deepgram,
 ]
 # Discriminated form used for parsing the list response. It deliberately covers only the five
 # providers 7.22.0 typed. On 7.22.0, nvidia and deepgram entries came back as plain dicts
 # (m["id"], m.get(...), isinstance(m, dict)), so they stay dicts until a major release; the
 # _Nvidia and _Deepgram classes above are exported but not used for list parsing.
 _AgentThinkModelsV1ResponseModelsItemDiscriminated = typing_extensions.Annotated[
-    typing.Union[
-        AgentThinkModelsV1ResponseModelsItem_OpenAi,
-        AgentThinkModelsV1ResponseModelsItem_Anthropic,
-        AgentThinkModelsV1ResponseModelsItem_Google,
-        AgentThinkModelsV1ResponseModelsItem_Groq,
-        AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
-    ],
+    AgentThinkModelsV1ResponseModelsItem,
     UnionMetadata(discriminant="provider"),
 ]
 

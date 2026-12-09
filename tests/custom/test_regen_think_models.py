@@ -7,7 +7,8 @@ types (old names are kept as hand-written aliases, see test_compat_aliases.py).
 
 Response parsing is lenient (UncheckedBaseModel + skip_validation), so a future spec change
 that drops a provider or the discriminant would silently degrade parsing instead of failing.
-These tests pin: union dispatch per provider, the new providers, unknown-provider tolerance,
+These tests pin: union dispatch per provider (the public union covers the five 7.22.0 providers;
+nvidia and deepgram parse through their own classes), the new providers, unknown-provider tolerance,
 the standalone models no longer carrying `provider` (documented behaviour change), and the
 HTTP path end to end against a mocked transport (sync and async), where nvidia and deepgram
 entries stay plain dicts as on 7.22.0.
@@ -50,10 +51,19 @@ PROVIDER_CASES = [
 ]
 
 
+# On 7.22.0 the list did not type nvidia or deepgram, so those entries came back as plain dicts.
+# The list keeps them as dicts until a major release (see the frozen
+# agent_think_models_v1response.py); every other provider parses into its union member.
+_LIST_STAYS_DICT = {"nvidia", "deepgram"}
+
+
 @pytest.mark.parametrize("provider,expected_cls,model_id", PROVIDER_CASES)
 def test_union_dispatches_on_provider(provider: str, expected_cls: type, model_id: str) -> None:
+    # The public union covers the five providers 7.22.0 typed; nvidia and deepgram are parsed
+    # through their own exported classes until the next major adds them to the union.
+    type_ = expected_cls if provider in _LIST_STAYS_DICT else AgentThinkModelsV1ResponseModelsItem
     parsed = construct_type(
-        type_=AgentThinkModelsV1ResponseModelsItem,  # type: ignore[arg-type]
+        type_=type_,  # type: ignore[arg-type]
         object_={"provider": provider, "id": model_id, "name": f"{provider} model"},
     )
     assert isinstance(parsed, expected_cls)
@@ -100,12 +110,6 @@ def _payload() -> dict:
 
 def _env(base: str) -> DeepgramClientEnvironment:
     return DeepgramClientEnvironment(base=base, production=base, agent=base, agent_rest=base)
-
-
-# On 7.22.0 the list did not type nvidia or deepgram, so those entries came back as plain dicts.
-# The list keeps them as dicts until a major release (see the frozen
-# agent_think_models_v1response.py); every other provider parses into its union member.
-_LIST_STAYS_DICT = {"nvidia", "deepgram"}
 
 
 def _assert_models(resp: AgentThinkModelsV1Response) -> None:
