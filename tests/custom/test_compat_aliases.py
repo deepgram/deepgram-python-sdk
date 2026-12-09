@@ -499,6 +499,16 @@ def test_public_think_model_union_supports_isinstance_on_parsed_list() -> None:
         assert item.provider == provider
 
 
+def test_think_model_union_importable_from_response_module() -> None:
+    # 7.22.0's agent_think_models_v1response.py imported AgentThinkModelsV1ResponseModelsItem, so
+    # `from deepgram.types.agent_think_models_v1response import AgentThinkModelsV1ResponseModelsItem`
+    # worked. The frozen file keeps that import alongside the private parsing alias.
+    import deepgram
+    from deepgram.types.agent_think_models_v1response import AgentThinkModelsV1ResponseModelsItem
+
+    assert AgentThinkModelsV1ResponseModelsItem is deepgram.AgentThinkModelsV1ResponseModelsItem
+
+
 def test_nvidia_and_deepgram_think_models_stay_plain_dicts() -> None:
     # On 7.22.0 the list union did not cover nvidia or deepgram, so those entries parsed as plain
     # dicts and callers read them with m["id"]. Typing them would break that in a minor release,
