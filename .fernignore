@@ -190,7 +190,8 @@ src/deepgram/requests/agent_think_models_v1response_models_item.py
 # Think models list response: the 2026-12-08 regen made the public AgentThinkModelsV1ResponseModelsItem
 # an Annotated discriminated union, which breaks isinstance(). The public name is kept a plain Union in
 # agent_think_models_v1response_models_item.py (frozen above), and this file parses the list through
-# the private _AgentThinkModelsV1ResponseModelsItemDiscriminated alias instead. Re-apply after each regen.
+# the private _AgentThinkModelsV1ResponseModelsItemDiscriminated alias instead. That alias covers only the
+# five providers 7.22.0 typed, so nvidia and deepgram entries stay plain dicts as on 7.22.0. Re-apply after each regen.
 # [temporarily frozen -- manual patch described above]
 src/deepgram/types/agent_think_models_v1response.py
 

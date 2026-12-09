@@ -488,7 +488,7 @@ def test_public_think_model_union_supports_isinstance_on_parsed_list() -> None:
     from deepgram.core.unchecked_base_model import construct_type
     from deepgram.types import AgentThinkModelsV1Response
 
-    providers = ["open_ai", "anthropic", "google", "groq", "aws_bedrock", "nvidia", "deepgram"]
+    providers = ["open_ai", "anthropic", "google", "groq", "aws_bedrock"]
     response = construct_type(
         type_=AgentThinkModelsV1Response,
         object_={"models": [{"provider": p, "id": "m", "name": "M"} for p in providers]},
@@ -497,6 +497,31 @@ def test_public_think_model_union_supports_isinstance_on_parsed_list() -> None:
     for item, provider in zip(response.models, providers):  # type: ignore[union-attr]
         assert isinstance(item, deepgram.AgentThinkModelsV1ResponseModelsItem), provider
         assert item.provider == provider
+
+
+def test_nvidia_and_deepgram_think_models_stay_plain_dicts() -> None:
+    # On 7.22.0 the list union did not cover nvidia or deepgram, so those entries parsed as plain
+    # dicts and callers read them with m["id"]. Typing them would break that in a minor release,
+    # so list parsing keeps them as dicts while the other providers stay typed.
+    import deepgram
+    from deepgram.core.unchecked_base_model import construct_type
+    from deepgram.types import AgentThinkModelsV1Response
+
+    raw = [
+        {"provider": "open_ai", "id": "gpt-4o-mini", "name": "GPT-4o mini"},
+        {"provider": "nvidia", "id": "nemotron", "name": "Nemotron"},
+        {"provider": "deepgram", "id": "dg-think", "name": "Deepgram Think"},
+    ]
+    response = construct_type(type_=AgentThinkModelsV1Response, object_={"models": raw})
+    openai_item, nvidia_item, deepgram_item = response.models  # type: ignore[union-attr]
+
+    assert isinstance(openai_item, deepgram.AgentThinkModelsV1ResponseModelsItem_OpenAi)
+    for item, expected in ((nvidia_item, raw[1]), (deepgram_item, raw[2])):
+        assert isinstance(item, dict), expected["provider"]
+        assert item == expected
+        assert item["id"] == expected["id"]
+        assert item.get("name") == expected["name"]
+        assert not isinstance(item, deepgram.AgentThinkModelsV1ResponseModelsItem)
 
 
 def test_legacy_think_model_names_importable_from_generated_union_modules() -> None:

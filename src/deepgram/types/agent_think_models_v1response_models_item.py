@@ -129,9 +129,18 @@ AgentThinkModelsV1ResponseModelsItem = typing.Union[
     AgentThinkModelsV1ResponseModelsItem_Nvidia,
     AgentThinkModelsV1ResponseModelsItem_Deepgram,
 ]
-# Discriminated form used for parsing the list response.
+# Discriminated form used for parsing the list response. It deliberately covers only the five
+# providers 7.22.0 typed. On 7.22.0, nvidia and deepgram entries came back as plain dicts
+# (m["id"], m.get(...), isinstance(m, dict)), so they stay dicts until a major release; the
+# _Nvidia and _Deepgram classes above are exported but not used for list parsing.
 _AgentThinkModelsV1ResponseModelsItemDiscriminated = typing_extensions.Annotated[
-    AgentThinkModelsV1ResponseModelsItem,
+    typing.Union[
+        AgentThinkModelsV1ResponseModelsItem_OpenAi,
+        AgentThinkModelsV1ResponseModelsItem_Anthropic,
+        AgentThinkModelsV1ResponseModelsItem_Google,
+        AgentThinkModelsV1ResponseModelsItem_Groq,
+        AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
+    ],
     UnionMetadata(discriminant="provider"),
 ]
 

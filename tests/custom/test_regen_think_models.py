@@ -9,7 +9,8 @@ Response parsing is lenient (UncheckedBaseModel + skip_validation), so a future 
 that drops a provider or the discriminant would silently degrade parsing instead of failing.
 These tests pin: union dispatch per provider, the new providers, unknown-provider tolerance,
 the standalone models no longer carrying `provider` (documented behaviour change), and the
-HTTP path end to end against a mocked transport (sync and async).
+HTTP path end to end against a mocked transport (sync and async), where nvidia and deepgram
+entries stay plain dicts as on 7.22.0.
 """
 
 import httpx
@@ -101,8 +102,15 @@ def _env(base: str) -> DeepgramClientEnvironment:
     return DeepgramClientEnvironment(base=base, production=base, agent=base, agent_rest=base)
 
 
+# On 7.22.0 the list did not type nvidia or deepgram, so those entries came back as plain dicts.
+# The list keeps them as dicts until a major release (see the frozen
+# agent_think_models_v1response.py); every other provider parses into its union member.
+_LIST_STAYS_DICT = {"nvidia", "deepgram"}
+
+
 def _assert_models(resp: AgentThinkModelsV1Response) -> None:
-    assert [type(m) for m in resp.models[: len(PROVIDER_CASES)]] == [c for _p, c, _i in PROVIDER_CASES]
+    expected = [dict if p in _LIST_STAYS_DICT else c for p, c, _i in PROVIDER_CASES]
+    assert [type(m) for m in resp.models[: len(PROVIDER_CASES)]] == expected
     assert len(resp.models) == len(PROVIDER_CASES) + 1
 
 
