@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.23.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.22.0...v7.23.0) (2026-12-10)
+
+
+### Features
+
+* **regen:** add flux tts voices and nvidia and deepgram think model types ([#847](https://github.com/deepgram/deepgram-python-sdk/issues/847)) ([8ea628b](https://github.com/deepgram/deepgram-python-sdk/commit/8ea628bd4360ec691ed2f5c696216ef34ef1a08e))
+
 ## [7.22.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.21.0...v7.22.0) (2026-12-07)
 
 
