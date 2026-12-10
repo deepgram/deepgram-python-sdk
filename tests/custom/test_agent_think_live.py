@@ -328,3 +328,14 @@ def test_legacy_messages_and_think_live_coexist_without_unwrapping() -> None:
     serialized = agent.dict()
     assert serialized["context"]["messages"][0]["content"] == "Welcome"
     assert serialized["think_live"]["provider"]["type"] == "deepgram"
+
+
+def test_conversation_text_request_param_keeps_conversational_behavior_optional() -> None:
+    # The 2026-10 schema made the field wire-required, but the request TypedDict stays
+    # NotRequired so pre-update typed callers keep type-checking (frozen compat patch).
+    from deepgram.agent.v1.requests.agent_v1conversation_text import AgentV1ConversationTextParams
+
+    assert "conversational_behavior" in AgentV1ConversationTextParams.__optional_keys__
+    assert "conversational_behavior" not in AgentV1ConversationTextParams.__required_keys__
+    legacy: AgentV1ConversationTextParams = {"type": "ConversationText", "role": "user", "content": "hi"}
+    assert legacy["content"] == "hi"

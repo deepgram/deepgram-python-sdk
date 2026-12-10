@@ -6,6 +6,7 @@ print("Environment variables loaded")
 
 import threading
 import time
+from typing import Union
 
 from deepgram import DeepgramClient
 from deepgram.core.events import EventType
@@ -15,7 +16,6 @@ from deepgram.speak.v1.types import (
     SpeakV1Metadata,
     SpeakV1Warning,
 )
-from typing import Union
 
 SpeakV1SocketClientResponse = Union[str, SpeakV1Metadata, SpeakV1Flushed, SpeakV1Cleared, SpeakV1Warning]
 

@@ -3,7 +3,7 @@
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Set
+from typing import Any, Iterator, List, Set
 from unittest.mock import MagicMock
 
 import pytest
@@ -329,7 +329,7 @@ def _valid_metadata_json() -> str:
 class TestSyncEndToEnd:
     def test_listen_v1_with_mock_transport(self):
         """Verify a mock transport receives messages through the event system."""
-        from deepgram.core.events import EventEmitterMixin, EventType
+        from deepgram.core.events import EventType
         from deepgram.listen.v1.socket_client import V1SocketClient
 
         transcript_json = _valid_metadata_json()

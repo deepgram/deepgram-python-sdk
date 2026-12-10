@@ -14,10 +14,10 @@ try:
     text = "Hello, world!"
     language = "en"
     print(f"Sending text analysis request - Language: {language}, Text: {text}")
-    print(f"  - Sentiment analysis: enabled")
-    print(f"  - Summarization: enabled")
-    print(f"  - Topics extraction: enabled")
-    print(f"  - Intents detection: enabled")
+    print("  - Sentiment analysis: enabled")
+    print("  - Summarization: enabled")
+    print("  - Topics extraction: enabled")
+    print("  - Intents detection: enabled")
     response = client.read.v1.text.analyze(
         request={"text": text},
         language=language,

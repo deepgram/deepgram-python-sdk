@@ -16,9 +16,9 @@ from deepgram.agent.v1.types import (
     AgentV1SettingsAudio,
     AgentV1SettingsAudioInput,
 )
-from deepgram.types.think_settings_v1 import ThinkSettingsV1
 from deepgram.types.speak_settings_v1 import SpeakSettingsV1
 from deepgram.types.speak_settings_v1provider import SpeakSettingsV1Provider_Deepgram
+from deepgram.types.think_settings_v1 import ThinkSettingsV1
 from deepgram.types.think_settings_v1provider import ThinkSettingsV1Provider_OpenAi
 
 print("Initializing DeepgramClient")
@@ -66,10 +66,10 @@ try:
             ),
         )
         print("Settings configuration created")
-        print(f"  - Audio: encoding=linear16, sample_rate=44100")
-        print(f"  - Listen: type=deepgram, model=nova-3")
-        print(f"  - Think: type=open_ai, model=gpt-4o-mini")
-        print(f"  - Speak: type=deepgram, model=aura-2-asteria-en")
+        print("  - Audio: encoding=linear16, sample_rate=44100")
+        print("  - Listen: type=deepgram, model=nova-3")
+        print("  - Think: type=open_ai, model=gpt-4o-mini")
+        print("  - Speak: type=deepgram, model=aura-2-asteria-en")
 
         # Send settings using raw method
         print("Sending SettingsConfiguration message using raw method")

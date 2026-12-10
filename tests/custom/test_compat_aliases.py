@@ -1,3 +1,5 @@
+import pytest
+
 from deepgram import CreateKeyV1Request as RootCreateKeyV1Request
 from deepgram import CreateKeyV1RequestOne
 from deepgram.agent import AgentV1HistoryContent as AgentHistoryContentFromAgent
@@ -204,7 +206,9 @@ def test_renamed_settings_context_type_aliases_resolve() -> None:
     )
 
     assert AgentV1SettingsAgentContextMessagesItem is AgentV1SettingsAgentContextContextMessagesItem
-    assert AgentV1SettingsAgentContextMessagesItemContentRole is AgentV1SettingsAgentContextContextMessagesItemContentRole
+    assert (
+        AgentV1SettingsAgentContextMessagesItemContentRole is AgentV1SettingsAgentContextContextMessagesItemContentRole
+    )
     assert (
         AgentV1SettingsAgentContextMessagesItemFunctionCallsFunctionCallsItem
         is AgentV1SettingsAgentContextContextMessagesItemFunctionCallsFunctionCallsItem
@@ -250,9 +254,7 @@ def test_legacy_settings_agent_wrapper_preserves_old_wire_shape() -> None:
         provider=ThinkSettingsV1Provider_OpenAi(type="open_ai", model="gpt-4o-mini"),
         prompt="Keep replies brief.",
     )
-    speak = SpeakSettingsV1(
-        provider=SpeakSettingsV1Provider_Deepgram(type="deepgram", model="aura-2-asteria-en")
-    )
+    speak = SpeakSettingsV1(provider=SpeakSettingsV1Provider_Deepgram(type="deepgram", model="aura-2-asteria-en"))
 
     legacy = AgentV1Settings(
         audio=audio,
@@ -404,3 +406,179 @@ def test_renamed_agent_history_subtype_aliases_resolve() -> None:
     assert AgentV1HistoryContentRole is ConversationHistoryMessageRole
     assert AgentV1HistoryFunctionCallsFunctionCallsItem is FunctionCallHistoryMessageFunctionCallsItem
     assert AgentV1HistoryFunctionCallsFunctionCallsItemParams is FunctionCallHistoryMessageFunctionCallsItemParams
+
+
+# Old positional names -> the discriminated-union member that real list results parse into.
+# Aliasing the standalone AgentThinkModel* classes instead would make `isinstance(item, Old)`
+# false for every parsed item and drop `.provider` (found in the PR #847 review).
+_THINK_MODEL_UNION_ALIASES = [
+    ("AgentThinkModelsV1ResponseModelsItemId", "AgentThinkModelsV1ResponseModelsItem_AwsBedrock", "aws_bedrock"),
+    ("AgentThinkModelsV1ResponseModelsItemOne", "AgentThinkModelsV1ResponseModelsItem_Anthropic", "anthropic"),
+    ("AgentThinkModelsV1ResponseModelsItemTwo", "AgentThinkModelsV1ResponseModelsItem_Google", "google"),
+    ("AgentThinkModelsV1ResponseModelsItemThree", "AgentThinkModelsV1ResponseModelsItem_Groq", "groq"),
+    ("AgentThinkModelsV1ResponseModelsItemZero", "AgentThinkModelsV1ResponseModelsItem_OpenAi", "open_ai"),
+]
+# The id literal unions keep pointing at the standalone Id types.
+_THINK_MODEL_ID_ALIASES = [
+    ("AgentThinkModelsV1ResponseModelsItemOneId", "AgentThinkModelAnthropicId"),
+    ("AgentThinkModelsV1ResponseModelsItemTwoId", "AgentThinkModelGoogleId"),
+    ("AgentThinkModelsV1ResponseModelsItemZeroId", "AgentThinkModelOpenAiId"),
+]
+
+
+def _snake_suffix(old: str) -> str:
+    suffix = old.removeprefix("AgentThinkModelsV1ResponseModels")
+    out = ""
+    for ch in suffix:
+        out += ("_" + ch.lower()) if ch.isupper() else ch
+    return out.lstrip("_")
+
+
+def test_renamed_think_model_type_aliases_resolve() -> None:
+    # 2026-12-08 regen replaced the positional AgentThinkModelsV1ResponseModelsItem* names.
+    # The old names stay importable from the package, root and their own modules.
+    import importlib
+
+    import deepgram
+    import deepgram.types as types_pkg
+
+    for old, new, _provider in _THINK_MODEL_UNION_ALIASES:
+        target = getattr(types_pkg, new)
+        assert getattr(types_pkg, old) is target, old
+        assert getattr(deepgram, old) is target, old
+        module = importlib.import_module("deepgram.types.agent_think_models_v1response_models_" + _snake_suffix(old))
+        assert getattr(module, old) is target, old
+    for old, new in _THINK_MODEL_ID_ALIASES:
+        assert getattr(types_pkg, old) is getattr(types_pkg, new), old
+        assert getattr(deepgram, old) is getattr(types_pkg, new), old
+
+
+def test_renamed_think_model_request_aliases_resolve() -> None:
+    import deepgram
+    import deepgram.requests as requests_pkg
+
+    for old, new, _provider in _THINK_MODEL_UNION_ALIASES:
+        target = getattr(requests_pkg, new + "Params")
+        assert getattr(requests_pkg, old + "Params") is target, old
+        assert getattr(deepgram, old + "Params") is target, old
+
+
+def test_legacy_think_model_names_still_match_parsed_list_items() -> None:
+    # Real list results parse into union members. Code written against 7.22.0 that filters
+    # with isinstance(item, AgentThinkModelsV1ResponseModelsItemOne) and reads .provider
+    # must keep working.
+    import deepgram.types as types_pkg
+    from deepgram.core.unchecked_base_model import construct_type
+
+    for old, _new, provider in _THINK_MODEL_UNION_ALIASES:
+        item = construct_type(
+            type_=types_pkg.agent_think_models_v1response_models_item._AgentThinkModelsV1ResponseModelsItemDiscriminated,  # type: ignore[arg-type]
+            object_={"provider": provider, "id": "m", "name": "M"},
+        )
+        assert isinstance(item, getattr(types_pkg, old)), old
+        assert item.provider == provider  # type: ignore[union-attr]
+
+
+def test_public_think_model_union_supports_isinstance_on_parsed_list() -> None:
+    # 7.22.0 exported AgentThinkModelsV1ResponseModelsItem as a plain typing.Union, so
+    # isinstance(item, AgentThinkModelsV1ResponseModelsItem) worked. The regen made it an
+    # Annotated discriminated union, which raises TypeError in isinstance. The public name
+    # stays a plain Union; the discriminated form is private and used only for parsing.
+    import deepgram
+    from deepgram.core.unchecked_base_model import construct_type
+    from deepgram.types import AgentThinkModelsV1Response
+
+    providers = ["open_ai", "anthropic", "google", "groq", "aws_bedrock"]
+    response = construct_type(
+        type_=AgentThinkModelsV1Response,
+        object_={"models": [{"provider": p, "id": "m", "name": "M"} for p in providers]},
+    )
+    assert len(response.models) == len(providers)  # type: ignore[union-attr]
+    for item, provider in zip(response.models, providers):  # type: ignore[union-attr]
+        assert isinstance(item, deepgram.AgentThinkModelsV1ResponseModelsItem), provider
+        assert item.provider == provider
+
+
+def test_think_model_union_importable_from_response_module() -> None:
+    # 7.22.0's agent_think_models_v1response.py imported AgentThinkModelsV1ResponseModelsItem, so
+    # `from deepgram.types.agent_think_models_v1response import AgentThinkModelsV1ResponseModelsItem`
+    # worked. The frozen file keeps that import alongside the private parsing alias.
+    import deepgram
+    from deepgram.types.agent_think_models_v1response import AgentThinkModelsV1ResponseModelsItem
+
+    assert AgentThinkModelsV1ResponseModelsItem is deepgram.AgentThinkModelsV1ResponseModelsItem
+
+
+def test_nvidia_and_deepgram_think_models_stay_plain_dicts() -> None:
+    # On 7.22.0 the list union did not cover nvidia or deepgram, so those entries parsed as plain
+    # dicts and callers read them with m["id"]. Typing them would break that in a minor release,
+    # so list parsing keeps them as dicts while the other providers stay typed.
+    import deepgram
+    from deepgram.core.unchecked_base_model import construct_type
+    from deepgram.types import AgentThinkModelsV1Response
+
+    raw = [
+        {"provider": "open_ai", "id": "gpt-4o-mini", "name": "GPT-4o mini"},
+        {"provider": "nvidia", "id": "nemotron", "name": "Nemotron"},
+        {"provider": "deepgram", "id": "dg-think", "name": "Deepgram Think"},
+    ]
+    response = construct_type(type_=AgentThinkModelsV1Response, object_={"models": raw})
+    openai_item, nvidia_item, deepgram_item = response.models  # type: ignore[union-attr]
+
+    assert isinstance(openai_item, deepgram.AgentThinkModelsV1ResponseModelsItem_OpenAi)
+    for item, expected in ((nvidia_item, raw[1]), (deepgram_item, raw[2])):
+        assert isinstance(item, dict), expected["provider"]
+        assert item == expected
+        assert item["id"] == expected["id"]
+        assert item.get("name") == expected["name"]
+        assert not isinstance(item, deepgram.AgentThinkModelsV1ResponseModelsItem)
+
+
+def test_legacy_think_model_names_importable_from_generated_union_modules() -> None:
+    # 7.22.0 exposed the old positional names from these generated modules (incidental
+    # imports), so `from ...models_item import AgentThinkModelsV1ResponseModelsItemOne`
+    # worked. The hand-added aliases in the (temporarily frozen) union modules keep that path.
+    import deepgram.requests.agent_think_models_v1response_models_item as requests_item
+    import deepgram.types.agent_think_models_v1response_models_item as types_item
+
+    for old, new, _provider in _THINK_MODEL_UNION_ALIASES:
+        assert getattr(types_item, old) is getattr(types_item, new), old
+        assert getattr(requests_item, old + "Params") is getattr(requests_item, new + "Params"), old
+
+
+_LEGACY_AGENT_INPUT_ENCODINGS = [
+    "linear16",
+    "linear32",
+    "flac",
+    "alaw",
+    "mulaw",
+    "amr-nb",
+    "amr-wb",
+    "opus",
+    "ogg-opus",
+    "speex",
+    "g729",
+]
+
+
+def test_agent_input_encoding_literal_list_is_not_narrowed() -> None:
+    # The 2026-12-08 regen dropped seven values from the Literal. The frozen file restores them
+    # so the public type does not narrow. Fails if a regen overwrites the file again.
+    import typing
+
+    from deepgram.agent.v1.types import AgentV1SettingsAudioInputEncoding
+
+    literal = next(
+        a for a in typing.get_args(AgentV1SettingsAudioInputEncoding) if typing.get_origin(a) is typing.Literal
+    )
+    assert set(typing.get_args(literal)) == set(_LEGACY_AGENT_INPUT_ENCODINGS)
+    assert typing.Any in typing.get_args(AgentV1SettingsAudioInputEncoding)  # still open to any string
+
+
+@pytest.mark.parametrize("encoding", _LEGACY_AGENT_INPUT_ENCODINGS + ["some-future-encoding"])
+def test_agent_settings_audio_input_accepts_legacy_and_unknown_encodings(encoding: str) -> None:
+    from deepgram.agent.v1.types import AgentV1SettingsAudioInput
+
+    model = AgentV1SettingsAudioInput(encoding=encoding, sample_rate=16000)
+    assert model.encoding == encoding
+    assert model.dict()["encoding"] == encoding

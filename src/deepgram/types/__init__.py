@@ -7,8 +7,18 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .agent_configuration_v1 import AgentConfigurationV1
+    from .agent_think_model_anthropic import AgentThinkModelAnthropic
+    from .agent_think_model_anthropic_id import AgentThinkModelAnthropicId
+    from .agent_think_model_aws_bedrock import AgentThinkModelAwsBedrock
+    from .agent_think_model_deepgram import AgentThinkModelDeepgram
+    from .agent_think_model_deepgram_id import AgentThinkModelDeepgramId
+    from .agent_think_model_google import AgentThinkModelGoogle
+    from .agent_think_model_google_id import AgentThinkModelGoogleId
+    from .agent_think_model_groq import AgentThinkModelGroq
+    from .agent_think_model_nvidia import AgentThinkModelNvidia
+    from .agent_think_model_open_ai import AgentThinkModelOpenAi
+    from .agent_think_model_open_ai_id import AgentThinkModelOpenAiId
     from .agent_think_models_v1response import AgentThinkModelsV1Response
-    from .agent_think_models_v1response_models_item import AgentThinkModelsV1ResponseModelsItem
     from .agent_think_models_v1response_models_item_id import AgentThinkModelsV1ResponseModelsItemId
     from .agent_think_models_v1response_models_item_one import AgentThinkModelsV1ResponseModelsItemOne
     from .agent_think_models_v1response_models_item_one_id import AgentThinkModelsV1ResponseModelsItemOneId
@@ -17,6 +27,16 @@ if typing.TYPE_CHECKING:
     from .agent_think_models_v1response_models_item_two_id import AgentThinkModelsV1ResponseModelsItemTwoId
     from .agent_think_models_v1response_models_item_zero import AgentThinkModelsV1ResponseModelsItemZero
     from .agent_think_models_v1response_models_item_zero_id import AgentThinkModelsV1ResponseModelsItemZeroId
+    from .agent_think_models_v1response_models_item import (
+        AgentThinkModelsV1ResponseModelsItem,
+        AgentThinkModelsV1ResponseModelsItem_Anthropic,
+        AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
+        AgentThinkModelsV1ResponseModelsItem_Deepgram,
+        AgentThinkModelsV1ResponseModelsItem_Google,
+        AgentThinkModelsV1ResponseModelsItem_Groq,
+        AgentThinkModelsV1ResponseModelsItem_Nvidia,
+        AgentThinkModelsV1ResponseModelsItem_OpenAi,
+    )
     from .agent_variable_v1 import AgentVariableV1
     from .anthropic import Anthropic
     from .anthropic_model import AnthropicModel
@@ -303,6 +323,17 @@ if typing.TYPE_CHECKING:
     from .usage_v1response_resolution import UsageV1ResponseResolution
 _dynamic_imports: typing.Dict[str, str] = {
     "AgentConfigurationV1": ".agent_configuration_v1",
+    "AgentThinkModelAnthropic": ".agent_think_model_anthropic",
+    "AgentThinkModelAnthropicId": ".agent_think_model_anthropic_id",
+    "AgentThinkModelAwsBedrock": ".agent_think_model_aws_bedrock",
+    "AgentThinkModelDeepgram": ".agent_think_model_deepgram",
+    "AgentThinkModelDeepgramId": ".agent_think_model_deepgram_id",
+    "AgentThinkModelGoogle": ".agent_think_model_google",
+    "AgentThinkModelGoogleId": ".agent_think_model_google_id",
+    "AgentThinkModelGroq": ".agent_think_model_groq",
+    "AgentThinkModelNvidia": ".agent_think_model_nvidia",
+    "AgentThinkModelOpenAi": ".agent_think_model_open_ai",
+    "AgentThinkModelOpenAiId": ".agent_think_model_open_ai_id",
     "AgentThinkModelsV1Response": ".agent_think_models_v1response",
     "AgentThinkModelsV1ResponseModelsItem": ".agent_think_models_v1response_models_item",
     "AgentThinkModelsV1ResponseModelsItemId": ".agent_think_models_v1response_models_item_id",
@@ -313,6 +344,13 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AgentThinkModelsV1ResponseModelsItemTwoId": ".agent_think_models_v1response_models_item_two_id",
     "AgentThinkModelsV1ResponseModelsItemZero": ".agent_think_models_v1response_models_item_zero",
     "AgentThinkModelsV1ResponseModelsItemZeroId": ".agent_think_models_v1response_models_item_zero_id",
+    "AgentThinkModelsV1ResponseModelsItem_Anthropic": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_AwsBedrock": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_Deepgram": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_Google": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_Groq": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_Nvidia": ".agent_think_models_v1response_models_item",
+    "AgentThinkModelsV1ResponseModelsItem_OpenAi": ".agent_think_models_v1response_models_item",
     "AgentVariableV1": ".agent_variable_v1",
     "Anthropic": ".anthropic",
     "AnthropicModel": ".anthropic_model",
@@ -609,6 +647,17 @@ def __dir__():
 
 __all__ = [
     "AgentConfigurationV1",
+    "AgentThinkModelAnthropic",
+    "AgentThinkModelAnthropicId",
+    "AgentThinkModelAwsBedrock",
+    "AgentThinkModelDeepgram",
+    "AgentThinkModelDeepgramId",
+    "AgentThinkModelGoogle",
+    "AgentThinkModelGoogleId",
+    "AgentThinkModelGroq",
+    "AgentThinkModelNvidia",
+    "AgentThinkModelOpenAi",
+    "AgentThinkModelOpenAiId",
     "AgentThinkModelsV1Response",
     "AgentThinkModelsV1ResponseModelsItem",
     "AgentThinkModelsV1ResponseModelsItemId",
@@ -619,6 +668,13 @@ __all__ = [
     "AgentThinkModelsV1ResponseModelsItemTwoId",
     "AgentThinkModelsV1ResponseModelsItemZero",
     "AgentThinkModelsV1ResponseModelsItemZeroId",
+    "AgentThinkModelsV1ResponseModelsItem_Anthropic",
+    "AgentThinkModelsV1ResponseModelsItem_AwsBedrock",
+    "AgentThinkModelsV1ResponseModelsItem_Deepgram",
+    "AgentThinkModelsV1ResponseModelsItem_Google",
+    "AgentThinkModelsV1ResponseModelsItem_Groq",
+    "AgentThinkModelsV1ResponseModelsItem_Nvidia",
+    "AgentThinkModelsV1ResponseModelsItem_OpenAi",
     "AgentVariableV1",
     "Anthropic",
     "AnthropicModel",

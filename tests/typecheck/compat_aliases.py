@@ -257,3 +257,82 @@ assert_type(listen_v1_binary_response, ListenV1SocketClientResponse)
 assert_type(listen_v2_binary_response, V2SocketClientResponse)
 assert_type(speak_v1_socket_response, SpeakV1SocketClientResponse)
 assert_type(speak_v2_socket_response, SpeakV2SocketClientResponse)
+
+# Legacy think-model request names alias the discriminated-union members, so a legacy-typed
+# dict still carries the required `provider` literal.
+from deepgram import (  # noqa: E402
+    AgentThinkModelsV1ResponseModelsItem_OpenAiParams,
+    AgentThinkModelsV1ResponseModelsItemZeroParams,
+)
+
+legacy_think_model: AgentThinkModelsV1ResponseModelsItemZeroParams = {
+    "provider": "open_ai",
+    "id": "gpt-4o-mini",
+    "name": "GPT-4o mini",
+}
+assert_type(legacy_think_model, AgentThinkModelsV1ResponseModelsItem_OpenAiParams)
+
+
+from deepgram.agent.v1.requests import AgentV1SettingsAudioInputParams  # noqa: E402
+
+legacy_encoding_settings: AgentV1SettingsAudioInputParams = {"encoding": "opus", "sample_rate": 16000}
+assert_type(legacy_encoding_settings, AgentV1SettingsAudioInputParams)
+
+
+# Think-models list typing must match 7.22.0. The public union and the list field cover the same
+# five providers, so passing `resp.models` to code annotated with the public union type-checks
+# (List is invariant), and an exhaustive check over those five providers still narrows to Never.
+from typing import List  # noqa: E402
+
+from typing_extensions import assert_never  # noqa: E402
+
+from deepgram import (  # noqa: E402
+    AgentThinkModelsV1Response,
+    AgentThinkModelsV1ResponseModelsItem,
+    AgentThinkModelsV1ResponseModelsItem_Anthropic,
+    AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
+    AgentThinkModelsV1ResponseModelsItem_Google,
+    AgentThinkModelsV1ResponseModelsItem_Groq,
+    AgentThinkModelsV1ResponseModelsItem_OpenAi,
+)
+
+
+def _count_think_models(models: List[AgentThinkModelsV1ResponseModelsItem]) -> int:
+    return len(models)
+
+
+def _think_model_provider(item: AgentThinkModelsV1ResponseModelsItem) -> str:
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_OpenAi):
+        return item.provider
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_Anthropic):
+        return item.provider
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_Google):
+        return item.provider
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_Groq):
+        return item.provider
+    if isinstance(item, AgentThinkModelsV1ResponseModelsItem_AwsBedrock):
+        return item.provider
+    assert_never(item)
+
+
+def _use_think_models_response(resp: AgentThinkModelsV1Response) -> int:
+    return _count_think_models(resp.models)
+
+
+# The request-side mirror must also stay at the five 7.22.0 providers, so an exhaustive check on
+# p["provider"] written against 7.22.0 still narrows to Never.
+from deepgram import AgentThinkModelsV1ResponseModelsItemParams  # noqa: E402
+
+
+def _think_model_params_provider(p: AgentThinkModelsV1ResponseModelsItemParams) -> str:
+    if p["provider"] == "open_ai":
+        return "open_ai"
+    if p["provider"] == "anthropic":
+        return "anthropic"
+    if p["provider"] == "google":
+        return "google"
+    if p["provider"] == "groq":
+        return "groq"
+    if p["provider"] == "aws_bedrock":
+        return "aws_bedrock"
+    assert_never(p)

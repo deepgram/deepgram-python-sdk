@@ -7,6 +7,8 @@ print("Starting async listen v2 connect example script")
 load_dotenv()
 print("Environment variables loaded")
 
+from typing import Union
+
 from deepgram import AsyncDeepgramClient
 from deepgram.core.events import EventType
 from deepgram.listen.v2.types import (
@@ -14,7 +16,6 @@ from deepgram.listen.v2.types import (
     ListenV2FatalError,
     ListenV2TurnInfo,
 )
-from typing import Union
 
 ListenV2SocketClientResponse = Union[ListenV2Connected, ListenV2TurnInfo, ListenV2FatalError]
 

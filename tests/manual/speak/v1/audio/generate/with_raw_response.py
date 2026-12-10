@@ -1,5 +1,3 @@
-import os
-
 from dotenv import load_dotenv
 
 print("Starting speak v1 audio generate with raw response example script")

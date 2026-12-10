@@ -161,6 +161,56 @@ src/deepgram/agent/v1/types/agent_v1settings_agent_context_context_messages_item
 src/deepgram/agent/v1/requests/agent_v1history_function_calls_function_calls_item.py
 src/deepgram/agent/v1/requests/agent_v1settings_agent_context_context_messages_item_function_calls_function_calls_item.py
 
+# Backward-compatibility alias shims for the 2026-12-08 regen renames of the Agent Think model
+# list types. The generator replaced AgentThinkModelsV1ResponseModelsItem{Id,One,OneId,Two,TwoId,
+# Three,Zero,ZeroId}[Params] with provider-named AgentThinkModel{AwsBedrock,Anthropic,Google,Groq,
+# OpenAi}[Id][Params]. These hand-written aliases preserve the old public import paths. Regression
+# coverage in tests/custom/test_compat_aliases.py. Remove and unfreeze when a future major retires them.
+src/deepgram/requests/agent_think_models_v1response_models_item_id.py
+src/deepgram/requests/agent_think_models_v1response_models_item_one.py
+src/deepgram/requests/agent_think_models_v1response_models_item_three.py
+src/deepgram/requests/agent_think_models_v1response_models_item_two.py
+src/deepgram/requests/agent_think_models_v1response_models_item_zero.py
+src/deepgram/types/agent_think_models_v1response_models_item_id.py
+src/deepgram/types/agent_think_models_v1response_models_item_one.py
+src/deepgram/types/agent_think_models_v1response_models_item_one_id.py
+src/deepgram/types/agent_think_models_v1response_models_item_three.py
+src/deepgram/types/agent_think_models_v1response_models_item_two.py
+src/deepgram/types/agent_think_models_v1response_models_item_two_id.py
+src/deepgram/types/agent_think_models_v1response_models_item_zero.py
+src/deepgram/types/agent_think_models_v1response_models_item_zero_id.py
+
+# Generated think-model union modules carrying hand-added aliases for the pre-2026-12-08
+# positional names (so direct imports from these modules keep working). Re-add the alias lines
+# after each regen. The types file also keeps the public AgentThinkModelsV1ResponseModelsItem a plain
+# typing.Union of the five 7.22.0 providers (the generator emits an Annotated seven-provider union,
+# which breaks isinstance() and, through List invariance, typing of resp.models) and defines the
+# private _AgentThinkModelsV1ResponseModelsItemDiscriminated alias (five 7.22.0 providers only) that
+# agent_think_models_v1response.py parses through. The requests file holds the Params union at the same
+# five providers. Re-apply all of this after each regen.
+# [temporarily frozen -- manual patch described above]
+src/deepgram/types/agent_think_models_v1response_models_item.py
+src/deepgram/requests/agent_think_models_v1response_models_item.py
+
+# Think models list response: the 2026-12-08 regen made the public AgentThinkModelsV1ResponseModelsItem
+# an Annotated discriminated union, which breaks isinstance(). The public name is kept a plain Union in
+# agent_think_models_v1response_models_item.py (frozen above), and this file parses the list through
+# the private _AgentThinkModelsV1ResponseModelsItemDiscriminated alias instead. That alias covers only the
+# five providers 7.22.0 typed, so nvidia and deepgram entries stay plain dicts as on 7.22.0. It also keeps
+# importing the public AgentThinkModelsV1ResponseModelsItem, which 7.22.0 exposed from this module.
+# Re-apply after each regen.
+# [temporarily frozen -- manual patch described above]
+src/deepgram/types/agent_think_models_v1response.py
+
+# Agent audio input encoding list: the 2026-12-08 regen, generated from the unmerged deepgram-docs
+# #1429 branch (bfaf6bbe), narrowed it from 11 literals to 4
+# (dropping flac, amr-nb, amr-wb, opus, ogg-opus, speex, g729). The full list is kept so the
+# public type does not narrow in a minor release. A docstring after the type marks the seven
+# deprecated (shown on IDE hover, like JS @deprecated); keep it when re-applying. Regression coverage in
+# tests/custom/test_compat_aliases.py. Unfreeze when a future major drops them.
+# [temporarily frozen -- manual patch described above]
+src/deepgram/agent/v1/types/agent_v1settings_audio_input_encoding.py
+
 # Backward-compatibility alias shims for the 2026-05-14 listen-provider rename.
 # The spec deduplicated AgentV1SettingsAgent[Context]ListenProviderV1/V2/V2LanguageHint
 # into a single top-level DeepgramListenProvider* type. These hand-written aliases
@@ -254,15 +304,6 @@ src/deepgram/core/query_encoder.py
 # [temporarily frozen — remove when Fern emits a release-managed fallback]
 src/deepgram/core/client_wrapper.py
 
-# Generated docstrings have a local whitespace cleanup.
-# [temporarily frozen — remove when Fern emits whitespace-clean docstrings]
-src/deepgram/speak/v2/types/speak_v2warning.py
-src/deepgram/speak/v2/requests/speak_v2warning.py
-src/deepgram/agent/v1/types/agent_v1inject_dynamic_agent_message.py
-src/deepgram/agent/v1/requests/agent_v1inject_dynamic_agent_message.py
-src/deepgram/listen/v1/types/listen_v1configure_failure.py
-src/deepgram/listen/v1/requests/listen_v1configure_failure.py
-
 # Read-side compatibility for the SDK 7.7 Listen V2 response retype. These
 # generated response models inherit the hand-written base above so callers can
 # temporarily use both attribute and read-only subscript access. Remove the custom
@@ -303,6 +344,7 @@ tests/custom/test_logging_and_retry_branches.py
 tests/custom/test_model_dict_compat.py
 tests/custom/test_query_encoder.py
 tests/custom/test_regen_response_fields.py
+tests/custom/test_regen_think_models.py
 tests/custom/test_secure_logging.py
 tests/custom/test_self_hosted_no_auth.py
 tests/custom/test_socket_client_shims.py
