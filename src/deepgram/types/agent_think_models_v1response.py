@@ -5,11 +5,14 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.unchecked_base_model import UncheckedBaseModel
-from .agent_think_models_v1response_models_item import AgentThinkModelsV1ResponseModelsItem
+from .agent_think_models_v1response_models_item import (
+    AgentThinkModelsV1ResponseModelsItem,  # noqa: F401  (name exposed by this module on 7.22.0)
+    _AgentThinkModelsV1ResponseModelsItemDiscriminated,
+)
 
 
 class AgentThinkModelsV1Response(UncheckedBaseModel):
-    models: typing.List[AgentThinkModelsV1ResponseModelsItem]
+    models: typing.List[_AgentThinkModelsV1ResponseModelsItemDiscriminated]
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
