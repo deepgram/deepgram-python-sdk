@@ -10,11 +10,14 @@ are the same guard for this cycle's new fields:
   - words item .speaker / .speaker_confidence
   - ListenV2TurnInfo.trigger
   - Listen V1 Nova-3 multilingual alternative/utterance language fields
+  - ListenV2Connected.model_info  (uuid, name; added in the 2026-12-11 regen)
 
 Fixtures are real payloads captured from the live API (POST /v1/listen with
 diarize=true), except TurnInfo.trigger: those cases pin the client-side contract,
 and the "absent" case verifies backward compatibility when the field is omitted.
 """
+
+import pytest
 
 from deepgram.core.pydantic_utilities import IS_PYDANTIC_V2
 from deepgram.listen.v1.types.listen_v1results import ListenV1Results
@@ -28,6 +31,7 @@ from deepgram.listen.v1.types.listen_v1results_metadata import ListenV1ResultsMe
 from deepgram.listen.v1.types.listen_v1results_metadata_diarize_info import (
     ListenV1ResultsMetadataDiarizeInfo,
 )
+from deepgram.listen.v2.types.listen_v2connected import ListenV2Connected
 from deepgram.listen.v2.types.listen_v2turn_info import ListenV2TurnInfo
 from deepgram.types.listen_v1response import ListenV1Response
 from deepgram.types.listen_v1response_metadata import ListenV1ResponseMetadata
@@ -261,3 +265,44 @@ class TestListenV2TurnInfoTrigger:
     def test_trigger_absent_parses_as_none(self) -> None:
         """The optional field remains backward-compatible when omitted."""
         assert ListenV2TurnInfo.model_validate(self.BASE).trigger is None
+
+
+class TestListenV2ConnectedModelInfo:
+    """Connected frames captured from staging on 2026-12-11.
+
+    A bare model name resolves to the default version, and a versioned name reports itself.
+    """
+
+    BARE = {
+        "type": "Connected",
+        "request_id": "01a264d6-eae5-7031-bc69-665d7c5b10c2",
+        "model_info": [{"uuid": "b547ebe3-689b-4566-b301-7debbaac76a6", "name": "flux-general-en-v1.0"}],
+        "sequence_id": 0,
+    }
+    PINNED = {
+        "type": "Connected",
+        "request_id": "01a264d6-eae5-7031-bc69-665d7c5b10c2",
+        "model_info": [{"uuid": "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e", "name": "flux-general-en-v1.5"}],
+        "sequence_id": 0,
+    }
+
+    def test_model_info_parses_resolved_model(self) -> None:
+        connected = ListenV2Connected.model_validate(self.BARE)
+        assert connected.model_info is not None
+        assert connected.model_info[0].name == "flux-general-en-v1.0"
+        assert connected.model_info[0].uuid_ == "b547ebe3-689b-4566-b301-7debbaac76a6"
+
+    def test_model_info_parses_pinned_version(self) -> None:
+        connected = ListenV2Connected.model_validate(self.PINNED)
+        assert connected.model_info is not None
+        assert [(m.uuid_, m.name) for m in connected.model_info] == [
+            ("2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e", "flux-general-en-v1.5")
+        ]
+
+    def test_model_info_absent_parses_as_none(self) -> None:
+        """Omitted when no model information is available; older servers never send it."""
+        payload = {k: v for k, v in self.BARE.items() if k != "model_info"}
+        connected = ListenV2Connected.model_validate(payload)
+        assert connected.model_info is None
+        with pytest.raises(KeyError):
+            connected["model_info"]

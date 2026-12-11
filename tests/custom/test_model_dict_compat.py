@@ -17,6 +17,7 @@ from deepgram.listen.v2.types.listen_v2configure_failure import ListenV2Configur
 from deepgram.listen.v2.types.listen_v2configure_success import ListenV2ConfigureSuccess
 from deepgram.listen.v2.types.listen_v2configure_success_thresholds import ListenV2ConfigureSuccessThresholds
 from deepgram.listen.v2.types.listen_v2connected import ListenV2Connected
+from deepgram.listen.v2.types.listen_v2connected_model_info_item import ListenV2ConnectedModelInfoItem
 from deepgram.listen.v2.types.listen_v2fatal_error import ListenV2FatalError
 from deepgram.listen.v2.types.listen_v2turn_info import ListenV2TurnInfo
 from deepgram.listen.v2.types.listen_v2warning import ListenV2Warning
@@ -157,3 +158,51 @@ def test_unrelated_models_do_not_gain_subscript_access() -> None:
     assert metadata.uuid_ == "model-id"
     with pytest.raises(TypeError, match="not subscriptable"):
         metadata["uuid"]  # type: ignore[index]
+
+
+# Captured from staging (flux-general-en-v1.5) on 2026-12-11. The server sent
+# ``model_info`` before the spec typed it, so on 7.23.0 it survived as raw dicts
+# through ``extra="allow"`` and ``msg["model_info"][0]["name"]`` worked. Typing the
+# field must not break that read.
+CONNECTED_WITH_MODEL_INFO = {
+    "type": "Connected",
+    "request_id": "01a264d6-eae5-7031-bc69-665d7c5b10c2",
+    "model_info": [{"uuid": "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e", "name": "flux-general-en-v1.5"}],
+    "sequence_id": 0,
+}
+
+
+class _ConnectedWebSocket:
+    def recv(self) -> str:
+        return json.dumps(CONNECTED_WITH_MODEL_INFO)
+
+
+class _AsyncConnectedWebSocket:
+    async def recv(self) -> str:
+        return json.dumps(CONNECTED_WITH_MODEL_INFO)
+
+
+def _assert_model_info_access(message: object) -> None:
+    assert isinstance(message, ListenV2Connected)
+    assert message.model_info is not None
+    item = message.model_info[0]
+    assert isinstance(item, ListenV2ConnectedModelInfoItem)
+
+    assert item.name == "flux-general-en-v1.5"
+    assert item.uuid_ == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
+
+    assert message["model_info"][0]["name"] == "flux-general-en-v1.5"
+    assert message["model_info"][0]["uuid"] == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
+    assert item["name"] == "flux-general-en-v1.5"
+    with pytest.raises(KeyError):
+        item["uuid_"]
+
+
+def test_sync_connected_model_info_supports_both_access_styles() -> None:
+    message = V2SocketClient(websocket=typing.cast(typing.Any, _ConnectedWebSocket())).recv()
+    _assert_model_info_access(message)
+
+
+async def test_async_connected_model_info_supports_both_access_styles() -> None:
+    message = await AsyncV2SocketClient(websocket=typing.cast(typing.Any, _AsyncConnectedWebSocket())).recv()
+    _assert_model_info_access(message)

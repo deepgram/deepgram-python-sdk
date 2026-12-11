@@ -6,10 +6,10 @@ import pydantic
 import typing_extensions
 from ....core.pydantic_utilities import IS_PYDANTIC_V2
 from ....core.serialization import FieldMetadata
-from ....core.unchecked_base_model import UncheckedBaseModel
+from ._dict_compat import ListenV2ResponseDictCompatModel
 
 
-class ListenV2ConnectedModelInfoItem(UncheckedBaseModel):
+class ListenV2ConnectedModelInfoItem(ListenV2ResponseDictCompatModel):
     uuid_: typing_extensions.Annotated[
         str, FieldMetadata(alias="uuid"), pydantic.Field(alias="uuid", description="The unique identifier of the model")
     ]

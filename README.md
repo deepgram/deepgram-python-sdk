@@ -64,6 +64,15 @@ with client.listen.v2.connect(
     connection.start_listening()
 ```
 
+Pass a bare model name such as `flux-general-en` to get the current default version, or a versioned name such as `flux-general-en-v1.5` to pin one. The `Connected` message reports which model served the stream in `model_info`. The model ID is exposed as `uuid_`, not `uuid`, because Fern escapes that name:
+
+```python
+def on_message(message):
+    if message.type == "Connected" and message.model_info:
+        model = message.model_info[0]
+        print(f"Served by {model.name} ({model.uuid_})")
+```
+
 #### File Transcription
 
 Transcribe pre-recorded audio files ([API Reference](./reference.md#listen-v1-media-transcribe-file)):
