@@ -20,27 +20,7 @@ class ListenV2ResponseDictCompatModel(UncheckedBaseModel):
             extras = model.__pydantic_extra__ or {}
             if key in extras:
                 return extras[key]
-        # Pydantic v1 keeps declared fields and extras together in __dict__. Exclude
-        # declared field names so a Python attribute name such as ``uuid_`` is not
-        # accepted as a key, matching the v2 branch, which only reads extras here.
-        elif key not in fields and key in fields_set and key in model.__dict__:
+        elif key in fields_set and key in model.__dict__:
             return model.__dict__[key]
 
         raise KeyError(key)
-
-    def get(self, key: str, default: typing.Any = None) -> typing.Any:
-        """Return the value for a wire key, or ``default`` when it is absent."""
-        try:
-            return self[key]
-        except KeyError:
-            return default
-
-    def __contains__(self, key: object) -> bool:
-        """Report whether a wire key is present, matching ``self[key]``."""
-        if not isinstance(key, str):
-            return False
-        try:
-            self[key]
-        except KeyError:
-            return False
-        return True

@@ -10,7 +10,7 @@ are the same guard for this cycle's new fields:
   - words item .speaker / .speaker_confidence
   - ListenV2TurnInfo.trigger
   - Listen V1 Nova-3 multilingual alternative/utterance language fields
-  - ListenV2Connected.model_info  (uuid, name; added in the 2026-12-11 regen)
+  - ListenV2Connected.model_info  (plain dicts with uuid, name; added in the 2026-12-11 regen)
 
 Fixtures are real payloads captured from the live API (POST /v1/listen with
 diarize=true), except TurnInfo.trigger: those cases pin the client-side contract,
@@ -290,13 +290,13 @@ class TestListenV2ConnectedModelInfo:
     def test_model_info_parses_resolved_model(self) -> None:
         connected = ListenV2Connected.model_validate(self.BARE)
         assert connected.model_info is not None
-        assert connected.model_info[0].name == "flux-general-en-v1.0"
-        assert connected.model_info[0].uuid_ == "b547ebe3-689b-4566-b301-7debbaac76a6"
+        assert connected.model_info[0]["name"] == "flux-general-en-v1.0"
+        assert connected.model_info[0]["uuid"] == "b547ebe3-689b-4566-b301-7debbaac76a6"
 
     def test_model_info_parses_pinned_version(self) -> None:
         connected = ListenV2Connected.model_validate(self.PINNED)
         assert connected.model_info is not None
-        assert [(m.uuid_, m.name) for m in connected.model_info] == [
+        assert [(m["uuid"], m["name"]) for m in connected.model_info] == [
             ("2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e", "flux-general-en-v1.5")
         ]
 

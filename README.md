@@ -64,7 +64,7 @@ with client.listen.v2.connect(
     connection.start_listening()
 ```
 
-Pass a bare model name such as `flux-general-en` to get the current default version, or a versioned name such as `flux-general-en-v1.5` to pin one. The `Connected` message reports which model served the stream in `model_info`. The model ID attribute is `uuid_`; dict-style reads use the wire key `uuid`:
+Pass a bare model name such as `flux-general-en` to get the current default version, or a versioned name such as `flux-general-en-v1.5` to pin one. The `Connected` message reports which model served the stream in `model_info`, a list of dicts with the keys `uuid` and `name`:
 
 ```python
 from deepgram.listen.v2.types import ListenV2Connected
@@ -72,7 +72,7 @@ from deepgram.listen.v2.types import ListenV2Connected
 def on_message(message):
     if isinstance(message, ListenV2Connected) and message.model_info:
         model = message.model_info[0]
-        print(f"Served by {model.name} ({model.uuid_})")
+        print(f"Served by {model['name']} ({model['uuid']})")
 ```
 
 #### File Transcription

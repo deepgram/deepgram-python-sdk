@@ -17,7 +17,6 @@ from deepgram.listen.v2.types.listen_v2configure_failure import ListenV2Configur
 from deepgram.listen.v2.types.listen_v2configure_success import ListenV2ConfigureSuccess
 from deepgram.listen.v2.types.listen_v2configure_success_thresholds import ListenV2ConfigureSuccessThresholds
 from deepgram.listen.v2.types.listen_v2connected import ListenV2Connected
-from deepgram.listen.v2.types.listen_v2connected_model_info_item import ListenV2ConnectedModelInfoItem
 from deepgram.listen.v2.types.listen_v2fatal_error import ListenV2FatalError
 from deepgram.listen.v2.types.listen_v2turn_info import ListenV2TurnInfo
 from deepgram.listen.v2.types.listen_v2warning import ListenV2Warning
@@ -161,9 +160,8 @@ def test_unrelated_models_do_not_gain_subscript_access() -> None:
 
 
 # Captured from staging (flux-general-en-v1.5) on 2026-12-11. The server sent
-# ``model_info`` before the spec typed it, so on 7.23.0 it survived as raw dicts
-# through ``extra="allow"`` and ``msg["model_info"][0]["name"]`` worked. Typing the
-# field must not break that read.
+# ``model_info`` before the spec typed it, so 7.23.0 exposed it as raw dicts through
+# ``extra="allow"``. The items must stay plain dicts so no 7.23.0 read changes.
 CONNECTED_WITH_MODEL_INFO = {
     "type": "Connected",
     "request_id": "01a264d6-eae5-7031-bc69-665d7c5b10c2",
@@ -182,48 +180,29 @@ class _AsyncConnectedWebSocket:
         return json.dumps(CONNECTED_WITH_MODEL_INFO)
 
 
-def _assert_model_info_access(message: object) -> None:
+def _assert_model_info_is_unchanged_from_7_23(message: object) -> None:
     assert isinstance(message, ListenV2Connected)
-    assert message.model_info is not None
-    item = message.model_info[0]
-    assert isinstance(item, ListenV2ConnectedModelInfoItem)
+    expected = CONNECTED_WITH_MODEL_INFO["model_info"]
 
-    assert item.name == "flux-general-en-v1.5"
-    assert item.uuid_ == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
-
-    assert message["model_info"][0]["name"] == "flux-general-en-v1.5"
-    assert message["model_info"][0]["uuid"] == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
+    assert message.model_info == expected
+    assert message["model_info"] == expected
+    item = message.model_info[0]  # type: ignore[index]
+    assert type(item) is dict
     assert item["name"] == "flux-general-en-v1.5"
-    with pytest.raises(KeyError):
-        item["uuid_"]
-
-    # Dict-style reads beyond subscripting, which worked on the raw dicts in 7.23.0.
     assert item.get("uuid") == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
-    assert item.get("missing") is None
-    assert item.get("missing", "fallback") == "fallback"
     assert "name" in item
-    assert "uuid" in item
-    assert "uuid_" not in item
-    assert message.get("model_info") is message.model_info
-    assert "model_info" in message
+    assert list(item.keys()) == ["uuid", "name"]
+    assert len(item) == 2
+    assert json.loads(json.dumps(message.model_info)) == expected
+    dumped = message.dict()
+    assert dumped["model_info"] == expected
 
 
-def test_sync_connected_model_info_supports_both_access_styles() -> None:
+def test_sync_connected_model_info_stays_plain_dicts() -> None:
     message = V2SocketClient(websocket=typing.cast(typing.Any, _ConnectedWebSocket())).recv()
-    _assert_model_info_access(message)
+    _assert_model_info_is_unchanged_from_7_23(message)
 
 
-async def test_async_connected_model_info_supports_both_access_styles() -> None:
+async def test_async_connected_model_info_stays_plain_dicts() -> None:
     message = await AsyncV2SocketClient(websocket=typing.cast(typing.Any, _AsyncConnectedWebSocket())).recv()
-    _assert_model_info_access(message)
-
-
-def test_get_and_contains_follow_subscript_semantics() -> None:
-    message = ListenV2Connected(type="Connected", request_id="request-id", sequence_id=0)
-
-    assert message.get("request_id") == "request-id"
-    assert "request_id" in message
-    # Unset optional fields raise KeyError on subscript, so they are absent here too.
-    assert "model_info" not in message
-    assert message.get("model_info", "absent") == "absent"
-    assert 0 not in message  # type: ignore[operator]
+    _assert_model_info_is_unchanged_from_7_23(message)

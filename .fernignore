@@ -308,11 +308,10 @@ src/deepgram/core/client_wrapper.py
 # generated response models inherit the hand-written base above so callers can
 # temporarily use both attribute and read-only subscript access. Remove the custom
 # inheritance and unfreeze these files in the next major release.
-# listen_v2connected_model_info_item.py joined in the 2026-12-11 regen: 7.23.0 kept the
-# untyped model_info as raw dicts (extra="allow"), so msg["model_info"][0]["name"] worked.
+# listen_v2connected.py also keeps model_info as plain dicts (2026-12-11 regen): 7.23.0
+# already exposed the untyped field as raw dicts through extra="allow".
 # [temporarily frozen -- manual patch described above]
 src/deepgram/listen/v2/types/listen_v2connected.py
-src/deepgram/listen/v2/types/listen_v2connected_model_info_item.py
 src/deepgram/listen/v2/types/listen_v2turn_info.py
 src/deepgram/listen/v2/types/listen_v2turn_info_words_item.py
 src/deepgram/listen/v2/types/listen_v2configure_success.py
