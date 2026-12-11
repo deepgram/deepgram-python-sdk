@@ -64,6 +64,8 @@ if typing.TYPE_CHECKING:
         ListenV2ConfigureThresholds,
         ListenV2ConfigureThresholdsParams,
         ListenV2Connected,
+        ListenV2ConnectedModelInfoItem,
+        ListenV2ConnectedModelInfoItemParams,
         ListenV2ConnectedParams,
         ListenV2FatalError,
         ListenV2FatalErrorParams,
@@ -132,6 +134,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ListenV2ConfigureThresholds": ".v2",
     "ListenV2ConfigureThresholdsParams": ".v2",
     "ListenV2Connected": ".v2",
+    "ListenV2ConnectedModelInfoItem": ".v2",
+    "ListenV2ConnectedModelInfoItemParams": ".v2",
     "ListenV2ConnectedParams": ".v2",
     "ListenV2FatalError": ".v2",
     "ListenV2FatalErrorParams": ".v2",
@@ -147,8 +151,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "v1": ".v1",
     "v2": ".v2",
 }
-
-_dynamic_imports["ListenV2CloseStreamType"] = ".v2"
 
 
 def __getattr__(attr_name: str) -> typing.Any:
@@ -227,6 +229,8 @@ __all__ = [
     "ListenV2ConfigureThresholds",
     "ListenV2ConfigureThresholdsParams",
     "ListenV2Connected",
+    "ListenV2ConnectedModelInfoItem",
+    "ListenV2ConnectedModelInfoItemParams",
     "ListenV2ConnectedParams",
     "ListenV2FatalError",
     "ListenV2FatalErrorParams",
@@ -242,5 +246,3 @@ __all__ = [
     "v1",
     "v2",
 ]
-
-__all__.append("ListenV2CloseStreamType")
