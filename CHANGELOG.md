@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.23.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.22.0...v7.23.0) (2026-12-10)
+
+
+### Features
+
+* **regen:** add flux tts voices and nvidia and deepgram think model types. **Flux TTS:** new Flux voices for the Agent speak `model` setting. **Voice Agent think models:** adds `AgentThinkModelsV1ResponseModelsItem_Nvidia` and `_Deepgram` types, plus provider-named `AgentThinkModel*` types. `agent.v1.settings.think.models.list()` still returns NVIDIA and Deepgram entries as plain dicts, as on 7.22.0; they become typed in the next major. The legacy think-model classes (`AgentThinkModelsV1ResponseModelsItemZero` and the others) now alias the provider-named union members, so `isinstance`, attribute access and `.provider` work as before, but `repr()` shows the new class names and `model_dump()` puts `provider` first. A Groq entry with a model id the SDK does not know now parses as a typed `AgentThinkModelsV1ResponseModelsItem_Groq` instead of a dict, so read it with `m.id` rather than `m["id"]` (the live list only returns the known Groq id today). **Voice Agent input encodings:** the Agent API rejects `flac`, `amr-nb`, `amr-wb`, `opus`, `ogg-opus`, `speex` and `g729` with `UNPARSABLE_CLIENT_MESSAGE`. Use `linear16`, `linear32`, `alaw` or `mulaw`. The SDK keeps accepting the seven until the next major and marks them deprecated in the `AgentV1SettingsAudioInputEncoding` docstring. No breaking change. ([#847](https://github.com/deepgram/deepgram-python-sdk/issues/847)) ([8ea628b](https://github.com/deepgram/deepgram-python-sdk/commit/8ea628bd4360ec691ed2f5c696216ef34ef1a08e))
+
 ## [7.22.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.21.0...v7.22.0) (2026-12-07)
 
 
