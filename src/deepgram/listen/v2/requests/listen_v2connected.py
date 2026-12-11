@@ -3,6 +3,7 @@
 import typing
 
 import typing_extensions
+from .listen_v2connected_model_info_item import ListenV2ConnectedModelInfoItemParams
 
 
 class ListenV2ConnectedParams(typing_extensions.TypedDict):
@@ -21,4 +22,12 @@ class ListenV2ConnectedParams(typing_extensions.TypedDict):
     Starts at `0` and increments for each message the server sends
     to the client.  This includes messages of other types, like
     `TurnInfo` messages.
+    """
+
+    model_info: typing_extensions.NotRequired[typing.Sequence[ListenV2ConnectedModelInfoItemParams]]
+    """
+    The models serving this request. When you request a bare model name,
+    such as `flux-general-en`, this reports the exact versioned model
+    that served the stream. This field is omitted when no model
+    information is available.
     """

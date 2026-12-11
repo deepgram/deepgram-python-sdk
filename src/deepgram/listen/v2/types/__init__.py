@@ -13,6 +13,7 @@ if typing.TYPE_CHECKING:
     from .listen_v2configure_success_thresholds import ListenV2ConfigureSuccessThresholds
     from .listen_v2configure_thresholds import ListenV2ConfigureThresholds
     from .listen_v2connected import ListenV2Connected
+    from .listen_v2connected_model_info_item import ListenV2ConnectedModelInfoItem
     from .listen_v2fatal_error import ListenV2FatalError
     from .listen_v2force_end_turn import ListenV2ForceEndTurn
     from .listen_v2turn_info import ListenV2TurnInfo
@@ -27,6 +28,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ListenV2ConfigureSuccessThresholds": ".listen_v2configure_success_thresholds",
     "ListenV2ConfigureThresholds": ".listen_v2configure_thresholds",
     "ListenV2Connected": ".listen_v2connected",
+    "ListenV2ConnectedModelInfoItem": ".listen_v2connected_model_info_item",
     "ListenV2FatalError": ".listen_v2fatal_error",
     "ListenV2ForceEndTurn": ".listen_v2force_end_turn",
     "ListenV2TurnInfo": ".listen_v2turn_info",
@@ -67,6 +69,7 @@ __all__ = [
     "ListenV2ConfigureSuccessThresholds",
     "ListenV2ConfigureThresholds",
     "ListenV2Connected",
+    "ListenV2ConnectedModelInfoItem",
     "ListenV2FatalError",
     "ListenV2ForceEndTurn",
     "ListenV2TurnInfo",

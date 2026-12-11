@@ -157,3 +157,52 @@ def test_unrelated_models_do_not_gain_subscript_access() -> None:
     assert metadata.uuid_ == "model-id"
     with pytest.raises(TypeError, match="not subscriptable"):
         metadata["uuid"]  # type: ignore[index]
+
+
+# Captured from staging (flux-general-en-v1.5) on 2026-12-11. The server sent
+# ``model_info`` before the spec typed it, so 7.23.0 exposed it as raw dicts through
+# ``extra="allow"``. The items must stay plain dicts so no 7.23.0 read changes.
+CONNECTED_WITH_MODEL_INFO = {
+    "type": "Connected",
+    "request_id": "01a264d6-eae5-7031-bc69-665d7c5b10c2",
+    "model_info": [{"uuid": "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e", "name": "flux-general-en-v1.5"}],
+    "sequence_id": 0,
+}
+
+
+class _ConnectedWebSocket:
+    def recv(self) -> str:
+        return json.dumps(CONNECTED_WITH_MODEL_INFO)
+
+
+class _AsyncConnectedWebSocket:
+    async def recv(self) -> str:
+        return json.dumps(CONNECTED_WITH_MODEL_INFO)
+
+
+def _assert_model_info_is_unchanged_from_7_23(message: object) -> None:
+    assert isinstance(message, ListenV2Connected)
+    expected = CONNECTED_WITH_MODEL_INFO["model_info"]
+
+    assert message.model_info == expected
+    assert message["model_info"] == expected
+    item = message.model_info[0]  # type: ignore[index]
+    assert type(item) is dict
+    assert item["name"] == "flux-general-en-v1.5"
+    assert item.get("uuid") == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
+    assert "name" in item
+    assert list(item.keys()) == ["uuid", "name"]
+    assert len(item) == 2
+    assert json.loads(json.dumps(message.model_info)) == expected
+    dumped = message.dict()
+    assert dumped["model_info"] == expected
+
+
+def test_sync_connected_model_info_stays_plain_dicts() -> None:
+    message = V2SocketClient(websocket=typing.cast(typing.Any, _ConnectedWebSocket())).recv()
+    _assert_model_info_is_unchanged_from_7_23(message)
+
+
+async def test_async_connected_model_info_stays_plain_dicts() -> None:
+    message = await AsyncV2SocketClient(websocket=typing.cast(typing.Any, _AsyncConnectedWebSocket())).recv()
+    _assert_model_info_is_unchanged_from_7_23(message)
