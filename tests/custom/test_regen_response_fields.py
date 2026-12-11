@@ -267,6 +267,7 @@ class TestListenV2TurnInfoTrigger:
         assert ListenV2TurnInfo.model_validate(self.BASE).trigger is None
 
 
+@pytest.mark.skipif(not IS_PYDANTIC_V2, reason="model_validate is Pydantic v2 only")
 class TestListenV2ConnectedModelInfo:
     """Connected frames captured from staging on 2026-12-11.
 
@@ -300,7 +301,7 @@ class TestListenV2ConnectedModelInfo:
         ]
 
     def test_model_info_absent_parses_as_none(self) -> None:
-        """Omitted when no model information is available; older servers never send it."""
+        """The spec allows the server to omit the field when no model information is available."""
         payload = {k: v for k, v in self.BARE.items() if k != "model_info"}
         connected = ListenV2Connected.model_validate(payload)
         assert connected.model_info is None

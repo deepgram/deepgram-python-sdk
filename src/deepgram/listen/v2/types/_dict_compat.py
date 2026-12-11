@@ -24,3 +24,20 @@ class ListenV2ResponseDictCompatModel(UncheckedBaseModel):
             return model.__dict__[key]
 
         raise KeyError(key)
+
+    def get(self, key: str, default: typing.Any = None) -> typing.Any:
+        """Return the value for a wire key, or ``default`` when it is absent."""
+        try:
+            return self[key]
+        except KeyError:
+            return default
+
+    def __contains__(self, key: object) -> bool:
+        """Report whether a wire key is present, matching ``self[key]``."""
+        if not isinstance(key, str):
+            return False
+        try:
+            self[key]
+        except KeyError:
+            return False
+        return True

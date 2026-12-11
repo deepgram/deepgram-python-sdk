@@ -12,6 +12,7 @@ import typing
 
 import pytest
 
+from deepgram.core.pydantic_utilities import IS_PYDANTIC_V2
 from deepgram.listen.v2.socket_client import AsyncV2SocketClient, V2SocketClient
 from deepgram.listen.v2.types.listen_v2configure_failure import ListenV2ConfigureFailure
 from deepgram.listen.v2.types.listen_v2configure_success import ListenV2ConfigureSuccess
@@ -197,12 +198,35 @@ def _assert_model_info_access(message: object) -> None:
     with pytest.raises(KeyError):
         item["uuid_"]
 
+    # Dict-style reads beyond subscripting, which worked on the raw dicts in 7.23.0.
+    assert item.get("uuid") == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
+    assert item.get("missing") is None
+    assert item.get("missing", "fallback") == "fallback"
+    assert "name" in item
+    assert "uuid" in item
+    assert "uuid_" not in item
+    assert message.get("model_info") is message.model_info
+    assert "model_info" in message
 
+
+@pytest.mark.skipif(not IS_PYDANTIC_V2, reason="v1 resolves the uuid_ attribute name as a key")
 def test_sync_connected_model_info_supports_both_access_styles() -> None:
     message = V2SocketClient(websocket=typing.cast(typing.Any, _ConnectedWebSocket())).recv()
     _assert_model_info_access(message)
 
 
+@pytest.mark.skipif(not IS_PYDANTIC_V2, reason="v1 resolves the uuid_ attribute name as a key")
 async def test_async_connected_model_info_supports_both_access_styles() -> None:
     message = await AsyncV2SocketClient(websocket=typing.cast(typing.Any, _AsyncConnectedWebSocket())).recv()
     _assert_model_info_access(message)
+
+
+def test_get_and_contains_follow_subscript_semantics() -> None:
+    message = ListenV2Connected(type="Connected", request_id="request-id", sequence_id=0)
+
+    assert message.get("request_id") == "request-id"
+    assert "request_id" in message
+    # Unset optional fields raise KeyError on subscript, so they are absent here too.
+    assert "model_info" not in message
+    assert message.get("model_info", "absent") == "absent"
+    assert 0 not in message  # type: ignore[operator]
