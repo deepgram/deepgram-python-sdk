@@ -64,7 +64,7 @@ with client.listen.v2.connect(
     connection.start_listening()
 ```
 
-Pass a bare model name such as `flux-general-en` to get the current default version, or a versioned name such as `flux-general-en-v1.5` to pin one. The `Connected` message reports which model served the stream in `model_info`. The model ID is exposed as `uuid_`, not `uuid`, because Fern escapes that name:
+Pass a bare model name such as `flux-general-en` to get the current default version, or a versioned name such as `flux-general-en-v1.5` to pin one. The `Connected` message reports which model served the stream in `model_info`. The model ID attribute is `uuid_`; dict-style reads use the wire key `uuid`:
 
 ```python
 from deepgram.listen.v2.types import ListenV2Connected

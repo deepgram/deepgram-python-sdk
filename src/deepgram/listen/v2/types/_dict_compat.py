@@ -20,7 +20,10 @@ class ListenV2ResponseDictCompatModel(UncheckedBaseModel):
             extras = model.__pydantic_extra__ or {}
             if key in extras:
                 return extras[key]
-        elif key in fields_set and key in model.__dict__:
+        # Pydantic v1 keeps declared fields and extras together in __dict__. Exclude
+        # declared field names so a Python attribute name such as ``uuid_`` is not
+        # accepted as a key, matching the v2 branch, which only reads extras here.
+        elif key not in fields and key in fields_set and key in model.__dict__:
             return model.__dict__[key]
 
         raise KeyError(key)

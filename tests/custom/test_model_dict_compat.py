@@ -12,7 +12,6 @@ import typing
 
 import pytest
 
-from deepgram.core.pydantic_utilities import IS_PYDANTIC_V2
 from deepgram.listen.v2.socket_client import AsyncV2SocketClient, V2SocketClient
 from deepgram.listen.v2.types.listen_v2configure_failure import ListenV2ConfigureFailure
 from deepgram.listen.v2.types.listen_v2configure_success import ListenV2ConfigureSuccess
@@ -209,13 +208,11 @@ def _assert_model_info_access(message: object) -> None:
     assert "model_info" in message
 
 
-@pytest.mark.skipif(not IS_PYDANTIC_V2, reason="v1 resolves the uuid_ attribute name as a key")
 def test_sync_connected_model_info_supports_both_access_styles() -> None:
     message = V2SocketClient(websocket=typing.cast(typing.Any, _ConnectedWebSocket())).recv()
     _assert_model_info_access(message)
 
 
-@pytest.mark.skipif(not IS_PYDANTIC_V2, reason="v1 resolves the uuid_ attribute name as a key")
 async def test_async_connected_model_info_supports_both_access_styles() -> None:
     message = await AsyncV2SocketClient(websocket=typing.cast(typing.Any, _AsyncConnectedWebSocket())).recv()
     _assert_model_info_access(message)
