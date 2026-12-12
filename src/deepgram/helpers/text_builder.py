@@ -7,7 +7,7 @@ and speed controls for Deepgram's Text-to-Speech API.
 
 import json
 import re
-from typing import Tuple
+from typing import List, Tuple
 
 PAUSE_PATTERN = re.escape(r"\{pause:") + r"(\d+)ms" + re.escape(r"\}")
 PRONUNCIATION_PATTERN = (
@@ -15,6 +15,8 @@ PRONUNCIATION_PATTERN = (
     + r'"word":\s*"(?:[^"\\]|\\.)*",\s*"pronounce":\s*"(?:[^"\\]|\\.)*"'
     + re.escape(r"\}")
 )
+_XML_ENTITY_PATTERN = r"&(?:#x([0-9a-fA-F]+)|#([0-9]+)|(amp|lt|gt|quot|apos));"
+_XML_ENTITIES = {"amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'"}
 
 
 class TextBuilder:
@@ -258,6 +260,7 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     - <break time="500ms"/> or <break time="0.5s"/>, in any attribute order and
       alongside other attributes such as `strength`, which are ignored
     - Strips <speak> wrapper tags
+    - Decodes XML entities such as &amp; and &#39;
 
     Args:
         ssml_text: SSML-formatted text
@@ -275,8 +278,10 @@ def ssml_to_deepgram(ssml_text: str) -> str:
         </speak>'''
         text = ssml_to_deepgram(ssml)
     """
-    # Strip leading/trailing whitespace
-    ssml_text = ssml_text.strip()
+    # Strip leading/trailing whitespace. NUL is not a legal XML character and
+    # cannot come from entity decoding (`_is_xml_char` rejects `&#0;`), so removing
+    # it here makes the control placeholders below unforgeable by caller text.
+    ssml_text = ssml_text.replace("\x00", "").strip()
 
     # If wrapped in <speak> tags, extract content
     speak_pattern = r"<speak[^>]*>(.*?)</speak>"
@@ -299,15 +304,23 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     # its surrounding whitespace.
     phoneme_pattern = r"<phoneme\s([^<>]*?)>([^<]*)</phoneme>"
 
+    controls: List[str] = []
+
     def replace_phoneme(match):
         attributes = match.group(1)
         word = match.group(2)
         alphabet_match = re.search(r'(?:^|\s)alphabet\s*=\s*(["\'])ipa\1(?=\s|$)', attributes)
         ph_match = re.search(r'(?:^|\s)ph\s*=\s*(["\'])(.*?)\1(?=\s|$)', attributes)
         if alphabet_match is None or ph_match is None:
+            # Left as text; entities are decoded with the rest of the text below.
             return word
-        ipa = ph_match.group(2)
-        return _pronunciation_control(word, ipa)
+        ipa = _unescape_xml(ph_match.group(2))
+        # Hold the built control aside behind a placeholder. Decoding can put a
+        # `<` or `>` into the word or the IPA, and the tag strip below would then
+        # eat from that `<` to the next `>` anywhere later in the document,
+        # destroying the control and the text around it.
+        controls.append(_pronunciation_control(_unescape_xml(word), ipa))
+        return f"\x00{len(controls) - 1}\x00"
 
     ssml_text = re.sub(phoneme_pattern, replace_phoneme, ssml_text)
 
@@ -346,6 +359,12 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     # Remove any remaining XML tags
     ssml_text = re.sub(r"<[^>]+>", "", ssml_text)
 
+    # Decode XML entities (&amp;, &apos;, &#39;, ...) in the remaining text, then
+    # restore the pronunciation controls. Their word and IPA were decoded above,
+    # so holding them aside is also what keeps them from being decoded twice.
+    ssml_text = _unescape_xml(ssml_text)
+    ssml_text = re.sub(r"\x00(\d+)\x00", lambda m: controls[int(m.group(1))], ssml_text)
+
     ssml_text = ssml_text.strip()
     pronunciation_count, pause_count = _control_counts(ssml_text)
     if pronunciation_count > 500:
@@ -355,6 +374,48 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     if pronunciation_count and pause_count:
         raise ValueError("Pronunciation and pause controls cannot be combined in one Flux batch request")
     return ssml_text
+
+
+def _is_xml_char(code_point: int) -> bool:
+    """Whether a code point is allowed by the XML 1.0 `Char` production.
+
+    The excluded ranges are NUL and the C0 controls, the UTF-16 surrogates, and
+    the two non-characters at the end of the BMP. Surrogates matter most here:
+    `chr(0xD800)` builds a `str` that raises `UnicodeEncodeError` the moment
+    anything encodes it as UTF-8, so decoding one would move a harmless piece of
+    malformed markup into a crash inside the HTTP client, far from its cause.
+    """
+    return (
+        code_point in (0x9, 0xA, 0xD)
+        or 0x20 <= code_point <= 0xD7FF
+        or 0xE000 <= code_point <= 0xFFFD
+        or 0x10000 <= code_point <= 0x10FFFF
+    )
+
+
+def _unescape_xml(text: str) -> str:
+    """Decode the predefined XML entities and numeric character references.
+
+    A reference outside the XML `Char` production is left as written. A
+    conforming parser treats such a reference as a fatal error and rejects the
+    whole document (XML 1.0 section 4.1, WFC: Legal Character); this converter is
+    deliberately more lenient and passes it through as text, which is what it did
+    before entity decoding existed.
+    """
+
+    def replace_entity(match):
+        hex_code, decimal_code, name = match.groups()
+        if name:
+            return _XML_ENTITIES[name]
+        try:
+            code_point = int(hex_code, 16) if hex_code else int(decimal_code)
+        except (ValueError, OverflowError):
+            return match.group(0)
+        if not _is_xml_char(code_point):
+            return match.group(0)
+        return chr(code_point)
+
+    return re.sub(_XML_ENTITY_PATTERN, replace_entity, text)
 
 
 def validate_ipa(ipa: str) -> Tuple[bool, str]:
