@@ -211,7 +211,13 @@ def add_pronunciation(text: str, word: str, ipa: str) -> str:
 
     # Replace word with pronunciation (case-sensitive, whole word only)
     pattern = r"\b" + re.escape(word) + r"\b"
-    result = re.sub(pattern, lambda _: pronunciation_control, text, count=1)
+    # Consume existing controls as a unit: a later call must not replace
+    # words inside an earlier pronunciation, its JSON keys, or a pause.
+    result = text
+    for match in re.finditer(rf"{PRONUNCIATION_PATTERN}|{PAUSE_PATTERN}|(?P<spoken>{pattern})", text):
+        if match.group("spoken") is not None:
+            result = text[: match.start()] + pronunciation_control + text[match.end() :]
+            break
     pronunciation_count, pause_count = _control_counts(result)
     if pronunciation_count and pause_count:
         raise ValueError("Pronunciation and pause controls cannot be combined in one Flux batch request")

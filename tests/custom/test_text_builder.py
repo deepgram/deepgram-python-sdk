@@ -242,6 +242,21 @@ class TestAddPronunciation:
         # Text should be unchanged
         assert result == text
 
+    def test_repeat_word_replaces_next_plain_occurrence(self):
+        text = add_pronunciation("read read read", "read", "riːd")
+        result = add_pronunciation(text, "read", "rɛd")
+        expected = TextBuilder().pronunciation("read", "riːd").text(" ").pronunciation("read", "rɛd").text(" read")
+        assert result == expected.build()
+
+    @pytest.mark.parametrize("word", ["word", "pronounce", "red", "rɛd"])
+    def test_never_rewrites_existing_control(self, word):
+        control = TextBuilder().pronunciation("red", "rɛd").build()
+        assert add_pronunciation(control, word, "test") == control
+
+    def test_pause_keyword_in_control_is_not_spoken_text(self):
+        control = TextBuilder().pause(500).build()
+        assert add_pronunciation(control, "pause", "pɔːz") == control
+
     def test_rejects_existing_pause_control(self):
         """Flux batch cannot combine a replacement pronunciation with a pause."""
         with pytest.raises(ValueError, match="Pronunciation and pause controls cannot be combined"):
