@@ -12,6 +12,7 @@ import typing
 
 import pytest
 
+from deepgram.core.pydantic_utilities import IS_PYDANTIC_V2
 from deepgram.listen.v2.socket_client import AsyncV2SocketClient, V2SocketClient
 from deepgram.listen.v2.types.listen_v2configure_failure import ListenV2ConfigureFailure
 from deepgram.listen.v2.types.listen_v2configure_success import ListenV2ConfigureSuccess
@@ -234,3 +235,21 @@ def test_connected_model_info_keeps_extra_item_keys() -> None:
     assert item["arch"] == "flux"
     assert list(item.keys()) == ["uuid", "name", "arch"]
     assert json.loads(json.dumps(message.model_info)) == CONNECTED_WITH_EXTRA_ITEM_KEY["model_info"]
+
+
+def test_connected_model_info_stays_optional() -> None:
+    """Guard: fails if a regen makes ``model_info`` required.
+
+    The spec marks the field optional and the server omits it when empty. Engineering
+    has said it becomes required after the Impeller rollout; when the spec flips, keep
+    the field optional here (callers construct ``ListenV2Connected`` without it) and
+    make it required in the next major.
+    """
+    if IS_PYDANTIC_V2:
+        field = ListenV2Connected.model_fields["model_info"]  # type: ignore[attr-defined]
+        assert not field.is_required()
+    else:
+        assert not ListenV2Connected.__fields__["model_info"].required  # type: ignore[attr-defined]
+
+    connected = ListenV2Connected(type="Connected", request_id="01a264d6-eae5-7031-bc69-665d7c5b10c2", sequence_id=0)
+    assert connected.model_info is None
