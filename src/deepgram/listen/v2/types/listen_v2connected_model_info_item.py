@@ -10,6 +10,14 @@ from ....core.unchecked_base_model import UncheckedBaseModel
 
 
 class ListenV2ConnectedModelInfoItem(UncheckedBaseModel):
+    """
+    Not produced at runtime: `ListenV2Connected.model_info` delivers plain dicts keyed
+    `uuid` and `name` until the next major, because 7.23.0 already exposed the field as
+    raw dicts. `isinstance(item, ListenV2ConnectedModelInfoItem)` is always False, and
+    the `ListenV2ConnectedModelInfoItemParams` twin's `uuid_` key does not match the
+    runtime dicts' `uuid` key.
+    """
+
     uuid_: typing_extensions.Annotated[
         str, FieldMetadata(alias="uuid"), pydantic.Field(alias="uuid", description="The unique identifier of the model")
     ]

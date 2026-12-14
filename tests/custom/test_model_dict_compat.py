@@ -17,6 +17,7 @@ from deepgram.listen.v2.types.listen_v2configure_failure import ListenV2Configur
 from deepgram.listen.v2.types.listen_v2configure_success import ListenV2ConfigureSuccess
 from deepgram.listen.v2.types.listen_v2configure_success_thresholds import ListenV2ConfigureSuccessThresholds
 from deepgram.listen.v2.types.listen_v2connected import ListenV2Connected
+from deepgram.listen.v2.types.listen_v2connected_model_info_item import ListenV2ConnectedModelInfoItem
 from deepgram.listen.v2.types.listen_v2fatal_error import ListenV2FatalError
 from deepgram.listen.v2.types.listen_v2turn_info import ListenV2TurnInfo
 from deepgram.listen.v2.types.listen_v2warning import ListenV2Warning
@@ -188,6 +189,8 @@ def _assert_model_info_is_unchanged_from_7_23(message: object) -> None:
     assert message["model_info"] == expected
     item = message.model_info[0]  # type: ignore[index]
     assert type(item) is dict
+    # Fails if a regen re-types model_info to the generated item class.
+    assert not isinstance(item, ListenV2ConnectedModelInfoItem)
     assert item["name"] == "flux-general-en-v1.5"
     assert item.get("uuid") == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
     assert "name" in item
@@ -206,3 +209,28 @@ def test_sync_connected_model_info_stays_plain_dicts() -> None:
 async def test_async_connected_model_info_stays_plain_dicts() -> None:
     message = await AsyncV2SocketClient(websocket=typing.cast(typing.Any, _AsyncConnectedWebSocket())).recv()
     _assert_model_info_is_unchanged_from_7_23(message)
+
+
+# An item key beyond uuid/name must survive untouched: that is the property the
+# plain-dict patch on listen_v2connected.py exists to protect.
+CONNECTED_WITH_EXTRA_ITEM_KEY = {
+    **CONNECTED_WITH_MODEL_INFO,
+    "model_info": [{"uuid": "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e", "name": "flux-general-en-v1.5", "arch": "flux"}],
+}
+
+
+class _ConnectedExtraKeyWebSocket:
+    def recv(self) -> str:
+        return json.dumps(CONNECTED_WITH_EXTRA_ITEM_KEY)
+
+
+def test_connected_model_info_keeps_extra_item_keys() -> None:
+    message = V2SocketClient(websocket=typing.cast(typing.Any, _ConnectedExtraKeyWebSocket())).recv()
+    assert isinstance(message, ListenV2Connected)
+    item = message.model_info[0]  # type: ignore[index]
+    assert type(item) is dict
+    assert not isinstance(item, ListenV2ConnectedModelInfoItem)
+    assert item == CONNECTED_WITH_EXTRA_ITEM_KEY["model_info"][0]
+    assert item["arch"] == "flux"
+    assert list(item.keys()) == ["uuid", "name", "arch"]
+    assert json.loads(json.dumps(message.model_info)) == CONNECTED_WITH_EXTRA_ITEM_KEY["model_info"]

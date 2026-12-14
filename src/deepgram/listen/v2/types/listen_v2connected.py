@@ -33,8 +33,8 @@ class ListenV2Connected(ListenV2ResponseDictCompatModel):
     """
     The models serving this request, each a dict with the keys `uuid` and
     `name`. When you request a bare model name, such as `flux-general-en`,
-    this reports the exact versioned model that served the stream. This
-    field is omitted when no model information is available.
+    this reports the exact versioned model that served the stream. `None`
+    when the server sends no model information.
     """
 
     if IS_PYDANTIC_V2:

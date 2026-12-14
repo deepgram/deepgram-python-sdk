@@ -64,7 +64,7 @@ with client.listen.v2.connect(
     connection.start_listening()
 ```
 
-Pass a bare model name such as `flux-general-en` to get the current default version, or a versioned name such as `flux-general-en-v1.5` to pin one. The `Connected` message reports which model served the stream in `model_info`, a list of dicts with the keys `uuid` and `name`:
+Pass a bare model name such as `flux-general-en` and Deepgram resolves it to a specific version, or pass a versioned name such as `flux-general-en-v1.5` to pin one. Read `model_info` to see which version served the stream. It is a list on the `Connected` message, and each entry is a plain dict with the keys `uuid` and `name`, so read entries by key rather than by attribute:
 
 ```python
 from deepgram.listen.v2.types import ListenV2Connected
@@ -74,6 +74,8 @@ def on_message(message):
         model = message.model_info[0]
         print(f"Served by {model['name']} ({model['uuid']})")
 ```
+
+Register it with `connection.on(EventType.MESSAGE, on_message)` inside the `with client.listen.v2.connect(...)` block, as in the example above.
 
 #### File Transcription
 

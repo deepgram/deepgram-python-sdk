@@ -320,6 +320,12 @@ src/deepgram/listen/v2/types/listen_v2configure_failure.py
 src/deepgram/listen/v2/types/listen_v2fatal_error.py
 src/deepgram/listen/v2/types/listen_v2warning.py
 
+# ListenV2ConnectedModelInfoItem: class docstring notes that the runtime delivers
+# ListenV2Connected.model_info as plain dicts (see listen_v2connected.py above), so this
+# generated class is never produced. Unfreeze in the next major when model_info is typed.
+# [temporarily frozen -- manual patch described above]
+src/deepgram/listen/v2/types/listen_v2connected_model_info_item.py
+
 # Hand-written custom tests
 tests/custom/test_agent_custom_think_provider.py
 tests/custom/test_agent_history.py
