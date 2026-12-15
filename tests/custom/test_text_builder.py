@@ -346,9 +346,9 @@ class TestSsmlToDeepgram:
         
         assert result == text
     
-    def test_break_out_of_range(self):
+    @pytest.mark.parametrize("ssml", ['<break time="250ms"/>', '<break time="250ms"></break>'])
+    def test_break_out_of_range(self, ssml):
         """SSML breaks must meet the Flux batch duration contract."""
-        ssml = '<break time="250ms"/>'
         with pytest.raises(ValueError, match="at least 500ms"):
             ssml_to_deepgram(ssml)
 
@@ -356,6 +356,8 @@ class TestSsmlToDeepgram:
         "markup",
         [
             '<break time = "500ms"/>',
+            '<break time="500ms"></break>',
+            '<break strength="medium" time="0.5s"></break >',
             "<break time='0.5s' strength='medium'/>",
             '<break strength="medium" time="500ms"/>',
             '<break\nstrength="medium"\ntime = "0.5s" />',

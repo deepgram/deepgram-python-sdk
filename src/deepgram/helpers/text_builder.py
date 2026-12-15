@@ -319,7 +319,8 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     # above. Note the lookup below is not quote-aware: a `time=` written inside
     # another attribute's quoted value is read as the real one. See
     # `test_break_reads_a_decoy_time_inside_another_attribute_value`.
-    break_pattern = r"<break\s([^<>]*?)/>"
+    # XML serializers may write an empty break as either <break .../> or <break ...></break>.
+    break_pattern = r"<break\s([^<>]*?)(?:/>|></break\s*>)"
 
     def replace_break(match):
         time_match = re.search(
