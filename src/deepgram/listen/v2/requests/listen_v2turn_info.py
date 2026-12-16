@@ -80,7 +80,7 @@ class ListenV2TurnInfoParams(typing_extensions.TypedDict):
     languages: typing_extensions.NotRequired[typing.Sequence[str]]
     """
     Detected languages sorted by descending frequency in the
-    transcript. Only present when the flux-general-multi model
+    transcript. Only present when a Flux Multilingual model
     detects languages in the audio.
     """
 

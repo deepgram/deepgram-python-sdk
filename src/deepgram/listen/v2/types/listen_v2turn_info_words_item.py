@@ -4,10 +4,10 @@ import typing
 
 import pydantic
 from ....core.pydantic_utilities import IS_PYDANTIC_V2
-from ._dict_compat import ListenV2ResponseDictCompatModel
+from ....core.unchecked_base_model import UncheckedBaseModel
 
 
-class ListenV2TurnInfoWordsItem(ListenV2ResponseDictCompatModel):
+class ListenV2TurnInfoWordsItem(UncheckedBaseModel):
     word: str = pydantic.Field()
     """
     The individual punctuated, properly-cased word from the transcript
@@ -26,6 +26,12 @@ class ListenV2TurnInfoWordsItem(ListenV2ResponseDictCompatModel):
     end: typing.Optional[float] = pydantic.Field(default=None)
     """
     The end time of the word
+    """
+
+    language: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    The language code attributed to this word. Only present when
+    `flux-general-multi-v1.5` serves the stream.
     """
 
     if IS_PYDANTIC_V2:

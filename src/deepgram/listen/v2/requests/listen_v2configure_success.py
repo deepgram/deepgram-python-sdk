@@ -28,7 +28,7 @@ class ListenV2ConfigureSuccessParams(typing_extensions.TypedDict):
     keyterms: ListenV2KeytermParams
     language_hints: typing_extensions.NotRequired[typing.Sequence[str]]
     """
-    The currently active language hints. Only applicable to the flux-general-multi model.
+    The currently active language hints. Only applicable to Flux Multilingual models.
     """
 
     numerals: typing_extensions.NotRequired[ListenV2ConfigureNumerals]

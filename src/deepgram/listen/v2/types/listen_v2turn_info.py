@@ -4,12 +4,12 @@ import typing
 
 import pydantic
 from ....core.pydantic_utilities import IS_PYDANTIC_V2
-from ._dict_compat import ListenV2ResponseDictCompatModel
+from ....core.unchecked_base_model import UncheckedBaseModel
 from .listen_v2turn_info_event import ListenV2TurnInfoEvent
 from .listen_v2turn_info_words_item import ListenV2TurnInfoWordsItem
 
 
-class ListenV2TurnInfo(ListenV2ResponseDictCompatModel):
+class ListenV2TurnInfo(UncheckedBaseModel):
     """
     Describes the current turn and latest state of the turn
     """
@@ -82,7 +82,7 @@ class ListenV2TurnInfo(ListenV2ResponseDictCompatModel):
     languages: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
     """
     Detected languages sorted by descending frequency in the
-    transcript. Only present when the flux-general-multi model
+    transcript. Only present when a Flux Multilingual model
     detects languages in the audio.
     """
 

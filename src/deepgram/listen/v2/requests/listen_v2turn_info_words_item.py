@@ -23,3 +23,9 @@ class ListenV2TurnInfoWordsItemParams(typing_extensions.TypedDict):
     """
     The end time of the word
     """
+
+    language: typing_extensions.NotRequired[str]
+    """
+    The language code attributed to this word. Only present when
+    `flux-general-multi-v1.5` serves the stream.
+    """
