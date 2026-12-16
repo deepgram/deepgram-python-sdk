@@ -119,15 +119,30 @@ class AgentThinkModelsV1ResponseModelsItem_Deepgram(UncheckedBaseModel):
             extra = pydantic.Extra.allow
 
 
-AgentThinkModelsV1ResponseModelsItem = typing_extensions.Annotated[
-    typing.Union[
-        AgentThinkModelsV1ResponseModelsItem_OpenAi,
-        AgentThinkModelsV1ResponseModelsItem_Anthropic,
-        AgentThinkModelsV1ResponseModelsItem_Google,
-        AgentThinkModelsV1ResponseModelsItem_Groq,
-        AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
-        AgentThinkModelsV1ResponseModelsItem_Nvidia,
-        AgentThinkModelsV1ResponseModelsItem_Deepgram,
-    ],
+# Hand-maintained: the public name stays a plain Union of the five providers 7.22.0 typed, so
+# isinstance() keeps working and code annotated with this name still type-checks against the list
+# field (List is invariant, so it must match the parsing alias below). The _Nvidia and _Deepgram
+# classes stay exported; add them here and to the alias in the next major.
+AgentThinkModelsV1ResponseModelsItem = typing.Union[
+    AgentThinkModelsV1ResponseModelsItem_OpenAi,
+    AgentThinkModelsV1ResponseModelsItem_Anthropic,
+    AgentThinkModelsV1ResponseModelsItem_Google,
+    AgentThinkModelsV1ResponseModelsItem_Groq,
+    AgentThinkModelsV1ResponseModelsItem_AwsBedrock,
+]
+# Discriminated form used for parsing the list response. It deliberately covers only the five
+# providers 7.22.0 typed. On 7.22.0, nvidia and deepgram entries came back as plain dicts
+# (m["id"], m.get(...), isinstance(m, dict)), so they stay dicts until a major release; the
+# _Nvidia and _Deepgram classes above are exported but not used for list parsing.
+_AgentThinkModelsV1ResponseModelsItemDiscriminated = typing_extensions.Annotated[
+    AgentThinkModelsV1ResponseModelsItem,
     UnionMetadata(discriminant="provider"),
 ]
+
+# Backward-compatible aliases (hand-added, see AGENTS.md): pre-2026-12-08 positional names, kept
+# importable from this module because 7.22.0 exposed them here via incidental imports.
+AgentThinkModelsV1ResponseModelsItemId = AgentThinkModelsV1ResponseModelsItem_AwsBedrock
+AgentThinkModelsV1ResponseModelsItemOne = AgentThinkModelsV1ResponseModelsItem_Anthropic
+AgentThinkModelsV1ResponseModelsItemTwo = AgentThinkModelsV1ResponseModelsItem_Google
+AgentThinkModelsV1ResponseModelsItemThree = AgentThinkModelsV1ResponseModelsItem_Groq
+AgentThinkModelsV1ResponseModelsItemZero = AgentThinkModelsV1ResponseModelsItem_OpenAi

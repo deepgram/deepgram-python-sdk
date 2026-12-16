@@ -4,11 +4,10 @@ import typing
 
 import pydantic
 from ....core.pydantic_utilities import IS_PYDANTIC_V2
-from ....core.unchecked_base_model import UncheckedBaseModel
-from .listen_v2connected_model_info_item import ListenV2ConnectedModelInfoItem
+from ._dict_compat import ListenV2ResponseDictCompatModel
 
 
-class ListenV2Connected(UncheckedBaseModel):
+class ListenV2Connected(ListenV2ResponseDictCompatModel):
     type: typing.Literal["Connected"] = pydantic.Field(default="Connected")
     """
     Message type identifier
@@ -26,12 +25,16 @@ class ListenV2Connected(UncheckedBaseModel):
     `TurnInfo` messages.
     """
 
-    model_info: typing.Optional[typing.List[ListenV2ConnectedModelInfoItem]] = pydantic.Field(default=None)
+    # Kept as plain dicts rather than the generated ListenV2ConnectedModelInfoItem:
+    # the server sent model_info before the spec typed it, and 7.23.0 already exposed
+    # it as raw dicts through extra="allow". Typing the items would break callers that
+    # treat them as dicts (isinstance, keys(), json.dumps). Type them in the next major.
+    model_info: typing.Optional[typing.List[typing.Dict[str, typing.Any]]] = pydantic.Field(default=None)
     """
-    The models serving this request. When you request a bare model name,
-    such as `flux-general-en`, this reports the exact versioned model
-    that served the stream. This field is omitted when no model
-    information is available.
+    The models serving this request, each a dict with the keys `uuid` and
+    `name`. When you request a bare model name, such as `flux-general-en`,
+    this reports the exact versioned model that served the stream. `None`
+    when the server sends no model information.
     """
 
     if IS_PYDANTIC_V2:

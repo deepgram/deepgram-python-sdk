@@ -53,12 +53,21 @@ class AgentThinkModelsV1ResponseModelsItem_DeepgramParams(typing_extensions.Type
     name: str
 
 
+# Hand-maintained: held at the five providers 7.22.0 had, matching the response-side union, so
+# exhaustive checks written against 7.22.0 still type-check. The _NvidiaParams and _DeepgramParams
+# classes stay exported; add them here in the next major.
 AgentThinkModelsV1ResponseModelsItemParams = typing.Union[
     AgentThinkModelsV1ResponseModelsItem_OpenAiParams,
     AgentThinkModelsV1ResponseModelsItem_AnthropicParams,
     AgentThinkModelsV1ResponseModelsItem_GoogleParams,
     AgentThinkModelsV1ResponseModelsItem_GroqParams,
     AgentThinkModelsV1ResponseModelsItem_AwsBedrockParams,
-    AgentThinkModelsV1ResponseModelsItem_NvidiaParams,
-    AgentThinkModelsV1ResponseModelsItem_DeepgramParams,
 ]
+
+# Backward-compatible aliases (hand-added, see AGENTS.md): pre-2026-12-08 positional names, kept
+# importable from this module because 7.22.0 exposed them here via incidental imports.
+AgentThinkModelsV1ResponseModelsItemIdParams = AgentThinkModelsV1ResponseModelsItem_AwsBedrockParams
+AgentThinkModelsV1ResponseModelsItemOneParams = AgentThinkModelsV1ResponseModelsItem_AnthropicParams
+AgentThinkModelsV1ResponseModelsItemTwoParams = AgentThinkModelsV1ResponseModelsItem_GoogleParams
+AgentThinkModelsV1ResponseModelsItemThreeParams = AgentThinkModelsV1ResponseModelsItem_GroqParams
+AgentThinkModelsV1ResponseModelsItemZeroParams = AgentThinkModelsV1ResponseModelsItem_OpenAiParams
