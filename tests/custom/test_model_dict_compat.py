@@ -12,11 +12,13 @@ import typing
 
 import pytest
 
+from deepgram.core.pydantic_utilities import IS_PYDANTIC_V2
 from deepgram.listen.v2.socket_client import AsyncV2SocketClient, V2SocketClient
 from deepgram.listen.v2.types.listen_v2configure_failure import ListenV2ConfigureFailure
 from deepgram.listen.v2.types.listen_v2configure_success import ListenV2ConfigureSuccess
 from deepgram.listen.v2.types.listen_v2configure_success_thresholds import ListenV2ConfigureSuccessThresholds
 from deepgram.listen.v2.types.listen_v2connected import ListenV2Connected
+from deepgram.listen.v2.types.listen_v2connected_model_info_item import ListenV2ConnectedModelInfoItem
 from deepgram.listen.v2.types.listen_v2fatal_error import ListenV2FatalError
 from deepgram.listen.v2.types.listen_v2turn_info import ListenV2TurnInfo
 from deepgram.listen.v2.types.listen_v2warning import ListenV2Warning
@@ -157,3 +159,97 @@ def test_unrelated_models_do_not_gain_subscript_access() -> None:
     assert metadata.uuid_ == "model-id"
     with pytest.raises(TypeError, match="not subscriptable"):
         metadata["uuid"]  # type: ignore[index]
+
+
+# Captured from staging (flux-general-en-v1.5) on 2026-12-11. The server sent
+# ``model_info`` before the spec typed it, so 7.23.0 exposed it as raw dicts through
+# ``extra="allow"``. The items must stay plain dicts so no 7.23.0 read changes.
+CONNECTED_WITH_MODEL_INFO = {
+    "type": "Connected",
+    "request_id": "01a264d6-eae5-7031-bc69-665d7c5b10c2",
+    "model_info": [{"uuid": "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e", "name": "flux-general-en-v1.5"}],
+    "sequence_id": 0,
+}
+
+
+class _ConnectedWebSocket:
+    def recv(self) -> str:
+        return json.dumps(CONNECTED_WITH_MODEL_INFO)
+
+
+class _AsyncConnectedWebSocket:
+    async def recv(self) -> str:
+        return json.dumps(CONNECTED_WITH_MODEL_INFO)
+
+
+def _assert_model_info_is_unchanged_from_7_23(message: object) -> None:
+    assert isinstance(message, ListenV2Connected)
+    expected = CONNECTED_WITH_MODEL_INFO["model_info"]
+
+    assert message.model_info == expected
+    assert message["model_info"] == expected
+    item = message.model_info[0]  # type: ignore[index]
+    assert type(item) is dict
+    # Fails if a regen re-types model_info to the generated item class.
+    assert not isinstance(item, ListenV2ConnectedModelInfoItem)
+    assert item["name"] == "flux-general-en-v1.5"
+    assert item.get("uuid") == "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e"
+    assert "name" in item
+    assert list(item.keys()) == ["uuid", "name"]
+    assert len(item) == 2
+    assert json.loads(json.dumps(message.model_info)) == expected
+    dumped = message.dict()
+    assert dumped["model_info"] == expected
+
+
+def test_sync_connected_model_info_stays_plain_dicts() -> None:
+    message = V2SocketClient(websocket=typing.cast(typing.Any, _ConnectedWebSocket())).recv()
+    _assert_model_info_is_unchanged_from_7_23(message)
+
+
+async def test_async_connected_model_info_stays_plain_dicts() -> None:
+    message = await AsyncV2SocketClient(websocket=typing.cast(typing.Any, _AsyncConnectedWebSocket())).recv()
+    _assert_model_info_is_unchanged_from_7_23(message)
+
+
+# An item key beyond uuid/name must survive untouched: that is the property the
+# plain-dict patch on listen_v2connected.py exists to protect.
+CONNECTED_WITH_EXTRA_ITEM_KEY = {
+    **CONNECTED_WITH_MODEL_INFO,
+    "model_info": [{"uuid": "2d1ec400-5b2c-427b-a6aa-4ac988c5fc3e", "name": "flux-general-en-v1.5", "arch": "flux"}],
+}
+
+
+class _ConnectedExtraKeyWebSocket:
+    def recv(self) -> str:
+        return json.dumps(CONNECTED_WITH_EXTRA_ITEM_KEY)
+
+
+def test_connected_model_info_keeps_extra_item_keys() -> None:
+    message = V2SocketClient(websocket=typing.cast(typing.Any, _ConnectedExtraKeyWebSocket())).recv()
+    assert isinstance(message, ListenV2Connected)
+    item = message.model_info[0]  # type: ignore[index]
+    assert type(item) is dict
+    assert not isinstance(item, ListenV2ConnectedModelInfoItem)
+    assert item == CONNECTED_WITH_EXTRA_ITEM_KEY["model_info"][0]
+    assert item["arch"] == "flux"
+    assert list(item.keys()) == ["uuid", "name", "arch"]
+    assert json.loads(json.dumps(message.model_info)) == CONNECTED_WITH_EXTRA_ITEM_KEY["model_info"]
+
+
+def test_connected_model_info_stays_optional() -> None:
+    """Guard: fails if a regen makes ``model_info`` required.
+
+    The spec marks the field optional and the server omits it when empty. Engineering
+    has said it becomes required after the Impeller rollout; when the spec flips, keep
+    the field optional here (callers construct ``ListenV2Connected`` without it) and
+    make it required in the next major.
+    """
+    if IS_PYDANTIC_V2:
+        field = ListenV2Connected.model_fields["model_info"]  # type: ignore[attr-defined]
+        assert not field.is_required()
+    else:
+        assert not ListenV2Connected.__fields__["model_info"].required  # type: ignore[attr-defined]
+
+    connected = ListenV2Connected(type="Connected", request_id="01a264d6-eae5-7031-bc69-665d7c5b10c2", sequence_id=0)
+    assert connected.model_info is None

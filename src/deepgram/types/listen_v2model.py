@@ -2,4 +2,14 @@
 
 import typing
 
-ListenV2Model = typing.Union[typing.Literal["flux-general-en", "flux-general-multi"], typing.Any]
+ListenV2Model = typing.Union[
+    typing.Literal[
+        "flux-general-en",
+        "flux-general-en-v1.0",
+        "flux-general-en-v1.5",
+        "flux-general-multi",
+        "flux-general-multi-v1.0",
+        "flux-general-multi-v1.5",
+    ],
+    typing.Any,
+]
