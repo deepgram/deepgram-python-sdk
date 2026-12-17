@@ -11,6 +11,7 @@ are the same guard for this cycle's new fields:
   - ListenV2TurnInfo.trigger
   - Listen V1 Nova-3 multilingual alternative/utterance language fields
   - ListenV2Connected.model_info  (plain dicts with uuid, name; added in the 2026-12-11 regen)
+  - ListenV2TurnInfo words item .language  (per-word language on flux-general-multi-v1.5; added in the 2026-12-16 regen)
 
 Fixtures are real payloads captured from the live API (POST /v1/listen with
 diarize=true), except TurnInfo.trigger: those cases pin the client-side contract,
@@ -31,8 +32,10 @@ from deepgram.listen.v1.types.listen_v1results_metadata import ListenV1ResultsMe
 from deepgram.listen.v1.types.listen_v1results_metadata_diarize_info import (
     ListenV1ResultsMetadataDiarizeInfo,
 )
+from deepgram.listen.v2.requests.listen_v2turn_info_words_item import ListenV2TurnInfoWordsItemParams
 from deepgram.listen.v2.types.listen_v2connected import ListenV2Connected
 from deepgram.listen.v2.types.listen_v2turn_info import ListenV2TurnInfo
+from deepgram.listen.v2.types.listen_v2turn_info_words_item import ListenV2TurnInfoWordsItem
 from deepgram.types.listen_v1response import ListenV1Response
 from deepgram.types.listen_v1response_metadata import ListenV1ResponseMetadata
 from deepgram.types.listen_v1response_metadata_diarize_info import (
@@ -307,3 +310,55 @@ class TestListenV2ConnectedModelInfo:
         assert connected.model_info is None
         with pytest.raises(KeyError):
             connected["model_info"]
+
+
+class TestListenV2TurnInfoWordLanguage:
+    """EndOfTurn frame captured from staging on 2026-12-16 (flux-general-multi-v1.5,
+    request 01a27ee6-bc6b-776b-bc0c-8521c5017a87), trimmed to two words.
+
+    v1.5 attaches a language code to every word; v1.0 and English models omit it.
+    """
+
+    V15 = {
+        "type": "TurnInfo",
+        "request_id": "01a27ee6-bc6b-776b-bc0c-8521c5017a87",
+        "sequence_id": 108,
+        "event": "EndOfTurn",
+        "turn_index": 0,
+        "audio_window_start": 0.0,
+        "audio_window_end": 25.6,
+        "transcript": "Yeah. As",
+        "words": [
+            {"word": "Yeah.", "confidence": 0.9985, "start": 0.0, "end": 0.08, "language": "en"},
+            {"word": "As", "confidence": 0.99, "start": 0.4, "end": 0.56, "language": "en"},
+        ],
+        "end_of_turn_confidence": 0.92,
+        "languages": ["en"],
+    }
+
+    def test_language_parses_on_every_word(self) -> None:
+        info = ListenV2TurnInfo.model_validate(self.V15)
+        assert [w.language for w in info.words] == ["en", "en"]
+        assert isinstance(info.words[0], ListenV2TurnInfoWordsItem)
+        assert info.words[0]["language"] == "en"
+        assert info["words"][1]["language"] == "en"
+
+    @pytest.mark.skipif(not IS_PYDANTIC_V2, reason="model_fields and __pydantic_extra__ are Pydantic v2 only")
+    def test_language_is_a_declared_field_not_an_extra(self) -> None:
+        word = ListenV2TurnInfoWordsItem.model_validate(self.V15["words"][0])
+        assert "language" in type(word).model_fields
+        assert "language" not in (word.__pydantic_extra__ or {})
+
+    def test_language_absent_parses_as_none(self) -> None:
+        """v1.0 and English models omit the key; attribute is None and subscript raises like other optional fields."""
+        payload = {**self.V15, "words": [{"word": "Yeah.", "confidence": 0.9575, "start": 0.0, "end": 0.08}]}
+        info = ListenV2TurnInfo.model_validate(payload)
+        assert info.words[0].language is None
+        with pytest.raises(KeyError):
+            info.words[0]["language"]
+
+    def test_params_typed_dict_accepts_language(self) -> None:
+        with_language: ListenV2TurnInfoWordsItemParams = {"word": "hola", "confidence": 0.9, "language": "es"}
+        without_language: ListenV2TurnInfoWordsItemParams = {"word": "hello", "confidence": 0.9}
+        assert with_language["language"] == "es"
+        assert "language" not in without_language

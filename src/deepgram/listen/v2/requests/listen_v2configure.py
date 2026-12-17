@@ -25,8 +25,9 @@ class ListenV2ConfigureParams(typing_extensions.TypedDict):
     language_hints: typing_extensions.NotRequired[typing.Sequence[str]]
     """
     Language hints to constrain and prioritize language detection.
-    Only valid when the model is flux-general-multi. If this field is not supplied,
-    the session will continue to use the currently configured value.
+    Only valid on Flux Multilingual models (`flux-general-multi` and its
+    versioned names). If this field is not supplied, the session will
+    continue to use the currently configured value.
     """
 
     numerals: typing_extensions.NotRequired[ListenV2ConfigureNumerals]

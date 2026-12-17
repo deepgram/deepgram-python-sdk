@@ -129,7 +129,9 @@ def test_all_listen_v2_response_models_support_subscript_access() -> None:
 
 
 def test_listen_v2_generated_warning_and_configure_fields_remain_typed_and_subscriptable() -> None:
-    warning = ListenV2Warning(type="Warning", request_id="request-id", sequence_id=3, code="NOTICE", description="warning")
+    warning = ListenV2Warning(
+        type="Warning", request_id="request-id", sequence_id=3, code="NOTICE", description="warning"
+    )
     failure = ListenV2ConfigureFailure(
         type="ConfigureFailure",
         request_id="request-id",
@@ -253,3 +255,50 @@ def test_connected_model_info_stays_optional() -> None:
 
     connected = ListenV2Connected(type="Connected", request_id="01a264d6-eae5-7031-bc69-665d7c5b10c2", sequence_id=0)
     assert connected.model_info is None
+
+
+MIXED_LANGUAGE_TURN_INFO = {
+    "type": "TurnInfo",
+    "request_id": "request-id",
+    "sequence_id": 3,
+    "event": "EndOfTurn",
+    "turn_index": 0,
+    "audio_window_start": 0.0,
+    "audio_window_end": 1.2,
+    "transcript": "No recuerdo mi password.",
+    "words": [
+        {"word": "No", "confidence": 0.98, "start": 0.0, "end": 0.2, "language": "es"},
+        {"word": "recuerdo", "confidence": 0.97, "start": 0.2, "end": 0.6, "language": "es"},
+        {"word": "mi", "confidence": 0.96, "start": 0.6, "end": 0.7, "language": "es"},
+        {"word": "password.", "confidence": 0.95, "start": 0.7, "end": 1.1, "language": "en"},
+    ],
+    "end_of_turn_confidence": 0.9,
+    "languages": ["es", "en"],
+}
+
+
+class _MixedLanguageWebSocket:
+    def recv(self) -> str:
+        return json.dumps(MIXED_LANGUAGE_TURN_INFO)
+
+
+class _AsyncMixedLanguageWebSocket:
+    async def recv(self) -> str:
+        return json.dumps(MIXED_LANGUAGE_TURN_INFO)
+
+
+def _assert_word_languages(message: object) -> None:
+    assert isinstance(message, ListenV2TurnInfo)
+    assert [w.language for w in message.words] == ["es", "es", "es", "en"]
+    assert [w["language"] for w in message["words"]] == ["es", "es", "es", "en"]
+    assert message["languages"] == ["es", "en"]
+
+
+def test_sync_turn_info_word_language_supports_both_access_styles() -> None:
+    message = V2SocketClient(websocket=typing.cast(typing.Any, _MixedLanguageWebSocket())).recv()
+    _assert_word_languages(message)
+
+
+async def test_async_turn_info_word_language_supports_both_access_styles() -> None:
+    message = await AsyncV2SocketClient(websocket=typing.cast(typing.Any, _AsyncMixedLanguageWebSocket())).recv()
+    _assert_word_languages(message)

@@ -27,8 +27,9 @@ class ListenV2Configure(UncheckedBaseModel):
     language_hints: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
     """
     Language hints to constrain and prioritize language detection.
-    Only valid when the model is flux-general-multi. If this field is not supplied,
-    the session will continue to use the currently configured value.
+    Only valid on Flux Multilingual models (`flux-general-multi` and its
+    versioned names). If this field is not supplied, the session will
+    continue to use the currently configured value.
     """
 
     numerals: typing.Optional[ListenV2ConfigureNumerals] = None

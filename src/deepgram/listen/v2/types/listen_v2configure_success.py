@@ -30,7 +30,7 @@ class ListenV2ConfigureSuccess(ListenV2ResponseDictCompatModel):
     keyterms: ListenV2Keyterm
     language_hints: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
     """
-    The currently active language hints. Only applicable to the flux-general-multi model.
+    The currently active language hints. Only applicable to Flux Multilingual models.
     """
 
     numerals: typing.Optional[ListenV2ConfigureNumerals] = pydantic.Field(default=None)

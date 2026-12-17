@@ -28,6 +28,12 @@ class ListenV2TurnInfoWordsItem(ListenV2ResponseDictCompatModel):
     The end time of the word
     """
 
+    language: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    The language code attributed to this word. Only present when
+    `flux-general-multi-v1.5` serves the stream.
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:
