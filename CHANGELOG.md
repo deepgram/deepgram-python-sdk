@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.24.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.23.0...v7.24.0) (2026-12-17)
+
+
+### Features
+
+* **regen:** add flux stt versioned model names and model_info ([#850](https://github.com/deepgram/deepgram-python-sdk/issues/850)) ([c577701](https://github.com/deepgram/deepgram-python-sdk/commit/c57770137125b6b8292bbc7b69ff2810663cee53))
+* **regen:** add per-word language to flux stt turn info ([#855](https://github.com/deepgram/deepgram-python-sdk/issues/855)) ([69391bc](https://github.com/deepgram/deepgram-python-sdk/commit/69391bc40a5343e321421cf3e0c04761e4f85b70))
+
 ## [7.23.0](https://github.com/deepgram/deepgram-python-sdk/compare/v7.22.0...v7.23.0) (2026-12-10)
 
 
