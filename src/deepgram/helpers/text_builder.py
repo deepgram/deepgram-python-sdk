@@ -282,7 +282,7 @@ def ssml_to_deepgram(ssml_text: str) -> str:
     speak_pattern = r"<speak[^>]*>(.*?)</speak>"
     speak_match = re.search(speak_pattern, ssml_text, re.DOTALL)
     if speak_match:
-        ssml_text = speak_match.group(1)
+        ssml_text = re.sub(speak_pattern, r"\1", ssml_text, flags=re.DOTALL)
 
     # Process the SSML text
     # Parse XML fragments manually to handle mixed content

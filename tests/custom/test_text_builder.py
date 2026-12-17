@@ -320,6 +320,13 @@ class TestSsmlToDeepgram:
         result = ssml_to_deepgram(ssml)
         
         assert result == "Hello world"
+
+    def test_speak_wrapper_preserves_surrounding_text(self):
+        """Text outside a <speak> wrapper must not be discarded."""
+        ssml = "Before <speak>Inside</speak> after"
+        result = ssml_to_deepgram(ssml)
+
+        assert result == "Before Inside after"
     
     def test_complex_ssml_rejects_mixed_controls(self):
         """Flux batch cannot combine SSML phoneme and break controls."""
