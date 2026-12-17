@@ -6,6 +6,8 @@ Adds support for:
   - If `access_token` is provided, it takes precedence and sets `Authorization: bearer <token>`
   - When `access_token` is used, `api_key` is forced to "token" to satisfy the generator,
     but the Authorization header is overridden for all HTTP and WebSocket requests.
+  - With neither passed, the `DEEPGRAM_TOKEN` environment variable is used as the access token
+    ahead of `DEEPGRAM_API_KEY`.
 - `auth=False` for self-hosted or local Deepgram servers that don't require authentication:
   - No API key is needed, and no Authorization header is sent on HTTP or WebSocket requests.
   - When no key is available and the environment is not a Deepgram host, the missing-key
@@ -188,8 +190,11 @@ def _missing_key_error(environment: Any) -> ApiError:
     return ApiError(body=body)
 
 
-def _resolve_credentials(kwargs: Dict[str, Any], access_token: Optional[str], auth: Any) -> None:
+def _resolve_credentials(kwargs: Dict[str, Any], access_token: Optional[str], auth: Any) -> Optional[str]:
     """Fill ``kwargs["api_key"]`` for the generated base client, or raise if no credential is available.
+
+    Returns the access token to authenticate with: the one passed in, or the ``DEEPGRAM_TOKEN``
+    environment variable when no credential was passed explicitly.
 
     Shared by the sync and async clients. The generated base client requires an api_key, so
     ``access_token`` and ``auth=False`` set a placeholder; the Authorization header is then
@@ -218,9 +223,15 @@ def _resolve_credentials(kwargs: Dict[str, Any], access_token: Optional[str], au
         # The generated base client takes os.getenv("DEEPGRAM_API_KEY") as a default argument, so
         # it is read once at import. Re-read it here so a key set after import (load_dotenv below
         # the imports) is still picked up.
+        # DEEPGRAM_TOKEN (an access token) takes precedence over DEEPGRAM_API_KEY, as the README documents.
+        env_token = os.getenv("DEEPGRAM_TOKEN")
+        if env_token:
+            kwargs["api_key"] = "token"
+            return env_token
         kwargs["api_key"] = os.getenv("DEEPGRAM_API_KEY")
         if kwargs["api_key"] is None:
             raise _missing_key_error(environment)
+    return access_token
 
 
 class DeepgramClient(BaseClient):
@@ -278,7 +289,7 @@ class DeepgramClient(BaseClient):
         # Ensure every request has a session identifier header
         headers["x-deepgram-session-id"] = final_session_id
 
-        _resolve_credentials(kwargs, access_token, auth)
+        access_token = _resolve_credentials(kwargs, access_token, auth)
 
         super().__init__(*args, **kwargs)
         self.session_id = final_session_id
@@ -357,7 +368,7 @@ class AsyncDeepgramClient(AsyncBaseClient):
         # Ensure every request has a session identifier header
         headers["x-deepgram-session-id"] = final_session_id
 
-        _resolve_credentials(kwargs, access_token, auth)
+        access_token = _resolve_credentials(kwargs, access_token, auth)
 
         super().__init__(*args, **kwargs)
         self.session_id = final_session_id
