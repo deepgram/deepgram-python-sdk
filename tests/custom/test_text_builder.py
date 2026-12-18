@@ -321,6 +321,133 @@ class TestSsmlToDeepgram:
         
         assert result == "Hello world"
     
+    def test_decodes_xml_entities_in_text(self):
+        """Escaped characters in SSML text must reach the output as plain characters"""
+        ssml = "<speak>AT&amp;T says it&apos;s 3 &lt; 5 &#38; &#x22;ok&quot;</speak>"
+        result = ssml_to_deepgram(ssml)
+
+        assert result == 'AT&T says it\'s 3 < 5 & "ok"'
+
+    def test_decodes_xml_entities_in_phoneme(self):
+        """Escaped characters in the phoneme word and ph attribute must be decoded"""
+        ssml = '<phoneme alphabet="ipa" ph="&#x2C8;e&#618; ti&#720; &#601;nd ti&#720;">AT&amp;T</phoneme>'
+        result = ssml_to_deepgram(ssml)
+
+        assert result == r'\{"word": "AT&T", "pronounce": "ˈeɪ tiː ənd tiː"\}'
+
+    def test_escaped_markup_stays_text(self):
+        """Escaped markup is text, not an SSML element"""
+        ssml = "<speak>Use &lt;break time=&quot;500ms&quot;/&gt; here</speak>"
+        result = ssml_to_deepgram(ssml)
+
+        assert result == 'Use <break time="500ms"/> here'
+
+    def test_decodes_entities_once_in_unsupported_phoneme(self):
+        """A phoneme without an IPA alphabet keeps its word as text, decoded once"""
+        ssml = '<speak><phoneme ph="x">&amp;lt;b&amp;gt;</phoneme></speak>'
+        result = ssml_to_deepgram(ssml)
+
+        assert result == "&lt;b&gt;"
+
+    @pytest.mark.parametrize(
+        "reference",
+        [
+            "&#xD800;",              # lone surrogate, unencodable as UTF-8
+            "&#xDFFF;",              # the other end of the surrogate block
+            "&#0;",                  # NUL
+            "&#x1;",                 # C0 control
+            "&#xFFFE;",              # BMP non-character
+            "&#x110000;",            # past the last code point
+            "&#999999999999999999;", # larger than chr() accepts
+        ],
+    )
+    def test_leaves_xml_invalid_numeric_references_literal(self, reference):
+        """A reference outside the XML `Char` production must not be decoded.
+
+        Decoding a surrogate builds a `str` that raises `UnicodeEncodeError` as
+        soon as anything encodes it, which would turn malformed markup into a
+        crash inside the HTTP client rather than text the API can reject.
+        """
+        result = ssml_to_deepgram(f"<speak>a{reference}b</speak>")
+
+        assert result == f"a{reference}b"
+        result.encode("utf-8")
+
+    @pytest.mark.parametrize(
+        "reference, character",
+        [
+            ("&#x9;", "\t"),
+            ("&#xA;", "\n"),
+            ("&#xD;", "\r"),
+            ("&#x20;", " "),
+            ("&#xD7FF;", "\ud7ff"),
+            ("&#xE000;", "\ue000"),
+            ("&#xFFFD;", "\ufffd"),
+            ("&#x10000;", "\U00010000"),
+            ("&#x10FFFF;", "\U0010ffff"),
+        ],
+    )
+    def test_decodes_the_xml_char_range_boundaries(self, reference, character):
+        """Every code point the XML `Char` production allows still decodes."""
+        result = ssml_to_deepgram(f"<speak>a{reference}b</speak>")
+
+        assert result == f"a{character}b"
+        result.encode("utf-8")
+
+    def test_entity_injected_pause_is_not_range_checked(self):
+        """Known limitation, pre-existing: a control written as text skips validation.
+
+        `replace_break` validates a `<break>` tag, so `<break time="9999ms"/>`
+        raises. A pause marker that arrives as literal text never passes through
+        it, and entity decoding is one more way to write such text. The count
+        limits still apply, because `_control_counts` runs afterwards. The same
+        gap exists on a marker typed directly, so this records behavior rather
+        than a regression this change introduces. If that gap is ever closed,
+        the second assertion below becomes a `pytest.raises` rather than being
+        deleted.
+        """
+        with pytest.raises(ValueError, match="must not exceed 3000ms"):
+            ssml_to_deepgram('<speak>a<break time="9999ms"/>b</speak>')
+
+        assert ssml_to_deepgram("<speak>a&#92;{pause:9999ms&#92;}b</speak>") == r"a\{pause:9999ms\}b"
+
+        with pytest.raises(ValueError, match="Maximum 8 pauses"):
+            ssml_to_deepgram("<speak>" + "&#92;{pause:500ms&#92;}" * 9 + "</speak>")
+
+    def test_decoded_angle_bracket_in_phoneme_survives_tag_stripping(self):
+        """A `<` decoded into a phoneme must not be eaten by the tag stripper.
+
+        The word and the IPA are decoded while building the control, so `&lt;`
+        can put a literal `<` into text that the "remove any remaining XML tags"
+        pass still has to run over. Without holding the control aside, that pass
+        deletes from the `<` to the next `>` anywhere later in the document,
+        which either truncates the control into malformed output the API rejects
+        with MALFORMED_CONTROL_CLOSURE, or silently drops characters and returns
+        audio that speaks the wrong word.
+        """
+        truncating = (
+            '<speak><phoneme alphabet="ipa" ph="l\u025bs">&lt;</phoneme>'
+            " is <emphasis>less</emphasis></speak>"
+        )
+        expected = '\\{"word": "<", "pronounce": "l\u025bs"\\} is less'
+        assert ssml_to_deepgram(truncating) == expected
+
+        silent = '<phoneme alphabet="ipa" ph="x">a&lt;b&gt;c</phoneme>'
+        assert ssml_to_deepgram(silent) == r'\{"word": "a<b>c", "pronounce": "x"\}'
+
+    def test_caller_text_cannot_forge_a_control_placeholder(self):
+        """Controls are held aside behind NUL placeholders while tags are stripped.
+
+        NUL is not a legal XML character, so it is removed on entry and
+        `_is_xml_char` refuses to decode `&#0;` into one. Neither route lets
+        caller text name a control slot.
+        """
+        assert ssml_to_deepgram("<speak>a\x000\x00b</speak>") == "a0b"
+        assert ssml_to_deepgram("<speak>a&#0;0&#0;b</speak>") == "a&#0;0&#0;b"
+
+        adjacent = '<speak><phoneme alphabet="ipa" ph="x">w</phoneme>123</speak>'
+        assert ssml_to_deepgram(adjacent) == r'\{"word": "w", "pronounce": "x"\}123'
+
     def test_complex_ssml_rejects_mixed_controls(self):
         """Flux batch cannot combine SSML phoneme and break controls."""
         ssml = '''<speak>
