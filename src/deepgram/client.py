@@ -57,6 +57,17 @@ class _NoAuthorizationHeaders(Dict[str, str]):
             self[key] = value
 
 
+def _with_session_id_header(kwargs: Dict[str, Any], session_id: str) -> None:
+    """Copy caller-supplied headers and add the session ID header to the copy.
+
+    Copying keeps two clients built from one headers dict from overwriting each
+    other's ``x-deepgram-session-id`` and leaves the caller's dict untouched.
+    """
+    headers = dict(kwargs.get("headers") or {})
+    headers["x-deepgram-session-id"] = session_id
+    kwargs["headers"] = headers
+
+
 def _apply_bearer_authorization_override(client_wrapper: BaseClientWrapper, bearer_token: str) -> None:
     """Override header providers to always use a Bearer authorization token.
 
@@ -269,14 +280,9 @@ class DeepgramClient(BaseClient):
         # Use provided session_id or generate one
         final_session_id = session_id if session_id is not None else str(uuid.uuid4())
 
-        # Ensure headers object exists for pass-through custom headers
-        headers: Optional[Dict[str, str]] = kwargs.get("headers")
-        if headers is None:
-            headers = {}
-            kwargs["headers"] = headers
-
-        # Ensure every request has a session identifier header
-        headers["x-deepgram-session-id"] = final_session_id
+        # Ensure every request has a session identifier header, copying the
+        # caller's headers so clients sharing one dict do not alias each other.
+        _with_session_id_header(kwargs, final_session_id)
 
         _resolve_credentials(kwargs, access_token, auth)
 
@@ -348,14 +354,9 @@ class AsyncDeepgramClient(AsyncBaseClient):
         # Use provided session_id or generate one
         final_session_id = session_id if session_id is not None else str(uuid.uuid4())
 
-        # Ensure headers object exists for pass-through custom headers
-        headers: Optional[Dict[str, str]] = kwargs.get("headers")
-        if headers is None:
-            headers = {}
-            kwargs["headers"] = headers
-
-        # Ensure every request has a session identifier header
-        headers["x-deepgram-session-id"] = final_session_id
+        # Ensure every request has a session identifier header, copying the
+        # caller's headers so clients sharing one dict do not alias each other.
+        _with_session_id_header(kwargs, final_session_id)
 
         _resolve_credentials(kwargs, access_token, auth)
 
