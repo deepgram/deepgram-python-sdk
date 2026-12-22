@@ -514,17 +514,18 @@ class TestAsyncIterationAndSend:
         await client._send("raw-string")  # non-dict -> no json.dumps
         assert ws.sent == ["raw-string"]
 
-    async def test_start_listening_surfaces_malformed_frame_as_error(self) -> None:
-        # A malformed (non-JSON) text frame makes json.loads raise inside the
-        # loop; the broad except surfaces it as an ERROR event, then CLOSE.
-        ws = _FakeAsyncWebSocket(incoming=["not-json{"])
+    async def test_start_listening_skips_malformed_frame(self) -> None:
+        # A malformed (non-JSON) text frame is skipped like an unknown message,
+        # the same as iteration; it must not end the listener with ERROR + CLOSE.
+        ws = _FakeAsyncWebSocket(incoming=["not-json{", json.dumps({"type": "Flushed", "speech_id": "s-1"})])
         client = AsyncV2SocketClient(websocket=ws)
         events = []
+        client.on(EventType.MESSAGE, lambda message: events.append(("message", message)))
         client.on(EventType.ERROR, lambda exc: events.append(("error", exc)))
         client.on(EventType.CLOSE, lambda _: events.append(("close", None)))
         await client.start_listening()
-        assert events[0][0] == "error"
-        assert events[-1] == ("close", None)
+        assert [name for name, _ in events] == ["message", "close"]
+        assert isinstance(events[0][1], SpeakV2Flushed)
 
 
 class TestSocketConstructTypeGuard:

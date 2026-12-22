@@ -67,7 +67,7 @@ class _DummyModel:
 
 
 # Messages fed to the iterators: a binary frame, a parseable JSON frame, and a
-# non-JSON frame (skipped on iteration, surfaced as an ERROR by start_listening).
+# non-JSON frame (skipped by both iteration and start_listening).
 _ITER_MESSAGES = [b"\x00\x01", '{"type":"Welcome"}', "this is not json"]
 
 
@@ -199,7 +199,7 @@ def _exercise_sync_socket(socket: typing.Any) -> None:
     socket.on(EventType.CLOSE, lambda _data: None)
 
     list(socket)  # __iter__: binary + parsed + skipped-non-json
-    socket.start_listening()  # OPEN, MESSAGE(s), ERROR (non-json), CLOSE
+    socket.start_listening()  # OPEN, MESSAGE(s), CLOSE (non-json frame skipped)
     socket.recv()  # binary frame
     socket.recv()  # json frame
 

@@ -69,8 +69,8 @@ class AsyncV2SocketClient(EventEmitterMixin):
                 if isinstance(raw_message, bytes):
                     parsed = raw_message
                 else:
-                    json_data = json.loads(raw_message)
                     try:
+                        json_data = json.loads(raw_message)
                         parsed = construct_type(type_=V2SocketClientResponse, object_=json_data)  # type: ignore
                     except Exception:
                         _logger.warning(
@@ -177,8 +177,8 @@ class V2SocketClient(EventEmitterMixin):
                 if isinstance(raw_message, bytes):
                     parsed = raw_message
                 else:
-                    json_data = json.loads(raw_message)
                     try:
+                        json_data = json.loads(raw_message)
                         parsed = construct_type(type_=V2SocketClientResponse, object_=json_data)  # type: ignore
                     except Exception:
                         _logger.warning(

@@ -70,6 +70,8 @@ src/deepgram/agent/v1/requests/agent_v1conversation_text.py
 #   tracked upstream at https://github.com/fern-api/fern/issues/18824
 # - listen response unions include bytes because their iterators and recv methods
 #   already return binary frames
+# - start_listening parses JSON inside the per-message try, so a non-JSON text frame
+#   is logged and skipped like an unknown message instead of ending the listener
 # [temporarily frozen — manual patches listed above]
 src/deepgram/agent/v1/socket_client.py
 src/deepgram/listen/v1/socket_client.py
