@@ -63,6 +63,18 @@ def test_client_generates_session_id_and_opts_out_of_redaction(client_cls: typin
 
 
 @pytest.mark.parametrize("client_cls", [DeepgramClient, AsyncDeepgramClient])
+def test_clients_with_shared_headers_keep_their_own_session_id(client_cls: typing.Any) -> None:
+    shared_headers = {"X-Custom": "value"}
+    first = client_cls(environment=_environment(), api_key="k", headers=shared_headers)
+    second = client_cls(environment=_environment(), api_key="k", headers=shared_headers)
+
+    assert shared_headers == {"X-Custom": "value"}
+    assert first._client_wrapper.get_headers()["x-deepgram-session-id"] == first.session_id
+    assert second._client_wrapper.get_headers()["x-deepgram-session-id"] == second.session_id
+    assert first.session_id != second.session_id
+
+
+@pytest.mark.parametrize("client_cls", [DeepgramClient, AsyncDeepgramClient])
 def test_client_with_transport_factory_disables_reconnect(client_cls: typing.Any) -> None:
     from deepgram.transport import restore_transport
 
