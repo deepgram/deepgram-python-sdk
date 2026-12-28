@@ -345,6 +345,20 @@ class TestSsmlToDeepgram:
         result = ssml_to_deepgram(text)
         
         assert result == text
+
+    @pytest.mark.parametrize(
+        "ssml, expected",
+        [
+            ("Tom &amp; Jerry", "Tom & Jerry"),
+            ("It&apos;s fine", "It's fine"),
+            ("&quot;quoted&quot;", '"quoted"'),
+            ("1 &lt; 2 &amp;&amp; 3 &gt; 2", "1 < 2 && 3 > 2"),
+            ("caf&#233;", "café"),
+        ],
+    )
+    def test_decodes_xml_entities(self, ssml, expected):
+        """XML character entities must reach TTS as their decoded characters."""
+        assert ssml_to_deepgram(ssml) == expected
     
     def test_break_out_of_range(self):
         """SSML breaks must meet the Flux batch duration contract."""
