@@ -308,7 +308,10 @@ def ssml_to_deepgram(ssml_text: str) -> str:
         if alphabet_match is None or ph_match is None:
             return word
         ipa = ph_match.group(2)
-        return _pronunciation_control(word, ipa)
+        # Decode entities before JSON encoding so quotes and backslashes are
+        # escaped correctly. Protect the resulting control from tag stripping
+        # and the final entity decode below.
+        return html.escape(_pronunciation_control(html.unescape(word), html.unescape(ipa)), quote=False)
 
     ssml_text = re.sub(phoneme_pattern, replace_phoneme, ssml_text)
 

@@ -2,6 +2,7 @@
 Tests for TextBuilder and TTS helper utilities
 """
 
+import json
 import time
 
 import pytest
@@ -360,6 +361,22 @@ class TestSsmlToDeepgram:
         """XML character entities must reach TTS as their decoded characters."""
         assert ssml_to_deepgram(ssml) == expected
     
+    @pytest.mark.parametrize(
+        "encoded, expected",
+        [
+            ('say &quot;hi&quot;', 'say "hi"'),
+            ("a&#92;b", r"a\b"),
+            ("a&lt;b&gt;", "a<b>"),
+            ("&amp;quot;", "&quot;"),
+            ("AT&amp;T", "AT&T"),
+        ],
+    )
+    def test_decodes_phoneme_entities_before_json_encoding(self, encoded, expected):
+        ssml = f'<speak><phoneme alphabet="ipa" ph="t&#601;">{encoded}</phoneme></speak>'
+        result = ssml_to_deepgram(ssml)
+        assert json.loads(result[1:-2] + "}") == {"word": expected, "pronounce": "tə"}
+        assert TextBuilder().from_ssml(ssml).build() == result
+
     def test_break_out_of_range(self):
         """SSML breaks must meet the Flux batch duration contract."""
         ssml = '<break time="250ms"/>'
