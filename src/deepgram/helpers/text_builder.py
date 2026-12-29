@@ -5,6 +5,7 @@ Provides helper methods for constructing TTS text with pronunciation, pause,
 and speed controls for Deepgram's Text-to-Speech API.
 """
 
+import html
 import json
 import re
 from typing import Tuple
@@ -307,7 +308,10 @@ def ssml_to_deepgram(ssml_text: str) -> str:
         if alphabet_match is None or ph_match is None:
             return word
         ipa = ph_match.group(2)
-        return _pronunciation_control(word, ipa)
+        # Decode entities before JSON encoding so quotes and backslashes are
+        # escaped correctly. Protect the resulting control from tag stripping
+        # and the final entity decode below.
+        return html.escape(_pronunciation_control(html.unescape(word), html.unescape(ipa)), quote=False)
 
     ssml_text = re.sub(phoneme_pattern, replace_phoneme, ssml_text)
 
@@ -345,6 +349,10 @@ def ssml_to_deepgram(ssml_text: str) -> str:
 
     # Remove any remaining XML tags
     ssml_text = re.sub(r"<[^>]+>", "", ssml_text)
+
+    # Decode XML character entities after tag stripping so escaped markup such
+    # as &lt;phoneme&gt; stays literal text instead of becoming a tag.
+    ssml_text = html.unescape(ssml_text)
 
     ssml_text = ssml_text.strip()
     pronunciation_count, pause_count = _control_counts(ssml_text)
