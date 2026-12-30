@@ -37,7 +37,6 @@ class TextBuilder:
         self._parts = []
         self._pronunciation_count = 0
         self._pause_count = 0
-        self._char_count = 0
 
     def text(self, content: str) -> "TextBuilder":
         """
@@ -50,16 +49,10 @@ class TextBuilder:
             Self for method chaining
         """
         if content:
-            pronunciation_count, pause_count = _control_counts(content)
-            _validate_pause_controls(content)
-            if self._pronunciation_count + pronunciation_count > 500:
-                raise ValueError("Maximum 500 pronunciations per request exceeded")
-            if self._pause_count + pause_count > 8:
-                raise ValueError("Maximum 8 pauses per Flux batch request exceeded")
+            self._pronunciation_count, self._pause_count = _validated_control_counts(
+                content, self._pronunciation_count, self._pause_count
+            )
             self._parts.append(content)
-            self._pronunciation_count += pronunciation_count
-            self._pause_count += pause_count
-            self._char_count += len(_strip_controls(content))
         return self
 
     def pronunciation(self, word: str, ipa: str) -> "TextBuilder":
@@ -89,7 +82,6 @@ class TextBuilder:
 
         self._parts.append(_pronunciation_control(word, ipa))
         self._pronunciation_count += 1
-        self._char_count += len(word)  # Count original word, not IPA
 
         return self
 
@@ -139,26 +131,7 @@ class TextBuilder:
         Returns:
             Self for method chaining
         """
-        # Convert SSML to Deepgram format and append
-        converted = ssml_to_deepgram(ssml_text)
-        if converted:
-            pronunciation_count, pause_count = _control_counts(converted)
-            if self._pronunciation_count + pronunciation_count > 500:
-                raise ValueError("Maximum 500 pronunciations per request exceeded")
-            if self._pause_count + pause_count > 8:
-                raise ValueError("Maximum 8 pauses per Flux batch request exceeded")
-            self._parts.append(converted)
-            self._update_counts_from_text(converted)
-
-        return self
-
-    def _update_counts_from_text(self, text: str) -> None:
-        """Update internal counters from parsed text."""
-        pronunciation_count, pause_count = _control_counts(text)
-        self._pronunciation_count += pronunciation_count
-        self._pause_count += pause_count
-
-        self._char_count += len(_strip_controls(text))
+        return self.text(ssml_to_deepgram(ssml_text))
 
     def build(self) -> str:
         """
@@ -172,11 +145,13 @@ class TextBuilder:
         """
         result = "".join(self._parts)
 
-        # Validate character count (2000 max, excluding control syntax)
-        if self._char_count > 2000:
-            raise ValueError(f"Text exceeds 2000 character limit (current: {self._char_count} characters)")
+        # A control may span multiple text() calls. Validate the request as sent.
+        pronunciation_count, pause_count = _validated_control_counts(result)
+        char_count = len(_strip_controls(result))
+        if char_count > 2000:
+            raise ValueError(f"Text exceeds 2000 character limit (current: {char_count} characters)")
 
-        if self._pronunciation_count and self._pause_count:
+        if pronunciation_count and pause_count:
             raise ValueError("Pronunciation and pause controls cannot be combined in one Flux batch request")
 
         return result
@@ -224,15 +199,25 @@ def _control_counts(text: str) -> Tuple[int, int]:
     return len(re.findall(PRONUNCIATION_PATTERN, text)), len(re.findall(PAUSE_PATTERN, text))
 
 
-def _validate_pause_controls(text: str) -> None:
-    for duration in re.findall(PAUSE_PATTERN, text):
+def _validated_control_counts(text: str, pronunciations: int = 0, pauses: int = 0) -> Tuple[int, int]:
+    pronunciations += len(re.findall(PRONUNCIATION_PATTERN, text))
+    durations = re.findall(PAUSE_PATTERN, text)
+    pauses += len(durations)
+    for duration in durations:
         is_valid, error_msg = validate_pause(int(duration))
         if not is_valid:
             raise ValueError(error_msg)
+    if pronunciations > 500:
+        raise ValueError("Maximum 500 pronunciations per request exceeded")
+    if pauses > 8:
+        raise ValueError("Maximum 8 pauses per Flux batch request exceeded")
+    return pronunciations, pauses
 
 
 def _strip_controls(text: str) -> str:
     def spoken_word(match: re.Match) -> str:
+        if match.group("pause") is not None:
+            return ""
         # Remove the escaped control delimiters, retaining the word's decoded
         # JSON value so SSML/inline input counts like pronunciation().
         try:
@@ -240,7 +225,8 @@ def _strip_controls(text: str) -> str:
         except (ValueError, KeyError):
             return ""
 
-    return re.sub(PAUSE_PATTERN, "", re.sub(PRONUNCIATION_PATTERN, spoken_word, text))
+    # Match only the original controls, never text created by a replacement.
+    return re.sub(rf"(?P<pause>{PAUSE_PATTERN})|{PRONUNCIATION_PATTERN}", spoken_word, text)
 
 
 def _pronunciation_control(word: str, ipa: str) -> str:

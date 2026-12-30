@@ -132,6 +132,43 @@ class TestTextBuilder:
         with pytest.raises(ValueError, match="Maximum 500 pronunciations"):
             builder.text(pronunciation)
     
+    @pytest.mark.parametrize(
+        "prefix, control",
+        [
+            ("x" * 2000, r"\{pause:500ms\}"),
+            ("x" * 1999, r'\{"word": "a", "pronounce": "test"\}'),
+        ],
+    )
+    def test_split_controls_count_only_spoken_text(self, prefix, control):
+        builder = TextBuilder().text(prefix + control[:4]).text(control[4:])
+        assert builder.build() == prefix + control
+
+    @pytest.mark.parametrize(
+        "prefix, control, error",
+        [
+            ("", r"\{pause:550ms\}", "100ms increments"),
+            (r"\{pause:500ms\}" * 8, r"\{pause:500ms\}", "Maximum 8 pauses"),
+            (r"\{pause:500ms\}", r'\{"word": "a", "pronounce": "test"\}', "cannot be combined"),
+            (r'\{"word": "a", "pronounce": "test"\}' * 500, r'\{"word": "a", "pronounce": "test"\}', "Maximum 500"),
+        ],
+    )
+    def test_split_controls_are_validated_as_one_request(self, prefix, control, error):
+        builder = TextBuilder().text(prefix + control[:4]).text(control[4:])
+        with pytest.raises(ValueError, match=error):
+            builder.build()
+
+    def test_pause_does_not_join_fragments_into_a_pronunciation(self):
+        control = TextBuilder().pronunciation("a", "test").build()
+        builder = TextBuilder().text("x" * 1999 + control[:5]).pause(500).text(control[5:])
+        with pytest.raises(ValueError, match=f"current: {1999 + len(control)} characters"):
+            builder.build()
+
+    def test_literal_pause_in_pronounced_word_counts_as_text(self):
+        word = TextBuilder().pause(500).build()
+        builder = TextBuilder().text("x" * (2001 - len(word))).pronunciation(word, "test")
+        with pytest.raises(ValueError, match="current: 2001 characters"):
+            builder.build()
+
     def test_character_limit(self):
         """Test character count validation (2000 max)"""
         builder = TextBuilder()
