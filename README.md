@@ -185,6 +185,35 @@ with client.agent.v1.connect() as agent:
     agent.start_listening()
 ```
 
+#### Record and replay a Voice Agent session
+
+With consent, wrap the conversation above to reproduce the order of transcripts, tool calls and audio locally.
+Start the recording before sending settings. Keep any listener threads inside the block.
+
+```python
+from deepgram.agent_session import AgentSessionPlayer, AgentSessionRecorder
+
+with client.agent.v1.connect() as agent:
+    with AgentSessionRecorder("call.dgrecording").record(agent):
+        agent.send_settings(settings)
+        agent.start_listening()  # run your normal conversation here
+
+player = AgentSessionPlayer("call.dgrecording")
+for event in player.events(realtime=True):  # omit realtime for immediate iteration
+    print(event.timestamp, event.direction, repr(event.type))
+```
+
+A recording is an unencrypted ZIP with a versioned JSON manifest and the original binary frames in order.
+`user` means sent to the service and `agent` means received, even for a transcript of user speech.
+The recorder omits handshake headers, provider credentials and endpoint objects. Audio, prompts, transcripts
+and tool data may still contain secrets. Keep recordings private and review them before sharing.
+Use a fresh path for each session. Only open recordings you trust.
+
+[Example 35](./examples/35-voice-agent-replay.py) exports separate WAV files when both tracks use raw mono
+`linear16`. Specify the sample rates and set the output container to `none` in Settings. Other encodings
+remain available as bytes in `event.data`. Only `player.replay_through_stt(client, options={"model": "nova-3"})`
+sends the user audio to Listen for a new transcription, which may incur charges.
+
 ### Complete SDK Reference
 
 For comprehensive documentation of all available methods, parameters, and options:

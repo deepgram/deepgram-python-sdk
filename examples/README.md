@@ -38,6 +38,7 @@ This directory contains comprehensive examples demonstrating how to use the Deep
 - **32-voice-agent-force-end-turn.py** - End an active Voice Agent Flux turn with ForceEndTurn
 - **33-voice-agent-think-live.py** - Configure Think Live, update it in-session, and observe dynamic Agent events
 - **34-voice-agent-deepgram-think.py** - Configure Deepgram-hosted Think with an MIP-safe model
+- **35-voice-agent-replay.py** - Inspect a recorded conversation offline and export its audio tracks
 
 ### 40-49: Text Intelligence (Read)
 
